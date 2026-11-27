@@ -65,7 +65,7 @@ class _ConversaScreenState extends State<ConversaScreen> {
         print('resultado idConversa: $idConversa');
 
         streamMensagensNuvem = storage.abrirStreamMensagensIdUsuario(
-          storage.pegarUsuario()!.uid
+          storage.pegarUsuario()!.uid,
         );
 
         subscriptionMensagensNuvem = streamMensagensNuvem!.listen((
@@ -196,17 +196,26 @@ class _ConversaScreenState extends State<ConversaScreen> {
     try {
       mensagem.mensagemSincronizado = true;
 
-      await storage.adicionarMensagemNuvem(mensagem,
-        [storage.pegarUsuario()!.uid, widget.destinatario.idUsuario]
-      );
+      await storage.adicionarMensagemNuvem(mensagem, [
+        storage.pegarUsuario()!.uid,
+        widget.destinatario.idUsuario,
+      ]);
 
       await storage.adicionarConversaNuvem(
-        Conversa(isGrupo: false, idConversa: idConversa!, conversaSincronizado: true,),        
+        Conversa(
+          isGrupo: false,
+          idConversa: idConversa!,
+          conversaSincronizado: true,
+        ),
       );
       await storage.adicionarUsuarioConversaNuvem(
         storage.pegarUsuario()!.uid,
         widget.destinatario.idUsuario,
-        Conversa(isGrupo: false, idConversa: idConversa!, conversaSincronizado: true,),
+        Conversa(
+          isGrupo: false,
+          idConversa: idConversa!,
+          conversaSincronizado: true,
+        ),
       );
       await storage.adicionarStatusMensagemDestinatarioNuvem(
         StatusMensagemDestinatario(
@@ -216,8 +225,8 @@ class _ConversaScreenState extends State<ConversaScreen> {
           horarioLido: null,
           statusMensagemSincronizado: true,
         ),
-        storage.pegarUsuario()!.uid,
-        widget.destinatario.idUsuario,
+        mensagem,
+        [mensagem.idRemetente, widget.destinatario.idUsuario],
       );
 
       mensagem.statusMensagem = StatusMensagem.enviada;
@@ -250,7 +259,11 @@ class _ConversaScreenState extends State<ConversaScreen> {
 
   Future<void> adicionarConversaLocal() async {
     await storage.adicionarConversaLocal(
-      Conversa(isGrupo: false, idConversa: idConversa!, conversaSincronizado: false),
+      Conversa(
+        isGrupo: false,
+        idConversa: idConversa!,
+        conversaSincronizado: false,
+      ),
     );
   }
 

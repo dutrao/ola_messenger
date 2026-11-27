@@ -206,12 +206,13 @@ class Storage extends ChangeNotifier {
 
   Future<void> adicionarStatusMensagemDestinatarioNuvem(
     StatusMensagemDestinatario mensagemDestinatario,
-    String idUsuarioRemetente, String idUsuarioDestinatario
+    Mensagem mensagem,
+    List<String> listaIdParticipantes
   ) async {
     await repository.adicionarStatusMensagemDestinatarioNuvem(
       mensagemDestinatario,
-      idUsuarioRemetente,
-      idUsuarioDestinatario
+      mensagem,
+      listaIdParticipantes           
     );
   }
 
@@ -238,8 +239,8 @@ class Storage extends ChangeNotifier {
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>>
-  abrirStreamStatusMensagemDestinatarioNuvem(List<String> listaIdMensagens) {
-    return repository.abrirStreamStatusMensagemDestinatarioNuvem(listaIdMensagens);
+  abrirStreamStatusMensagemDestinatarioNuvem(String idUsuario) {
+    return repository.abrirStreamStatusMensagemDestinatarioNuvem(idUsuario);
   }
 
   Future<List<StatusMensagemDestinatario>>

@@ -235,12 +235,13 @@ class Repository {
 
   Future<void> adicionarStatusMensagemDestinatarioNuvem(
     StatusMensagemDestinatario mensagemDestinatario,
-    String idUsuarioRemetente, String idUsuarioDestinatario
+    Mensagem mensagem,
+    List<String> listaIdParticipantes
   ) async {
     await firestoreService.adicionarStatusMensagemDestinatarioNuvem(
       mensagemDestinatario, 
-      idUsuarioRemetente, 
-      idUsuarioDestinatario
+     mensagem,
+     listaIdParticipantes
     );
   }
 
@@ -261,9 +262,9 @@ class Repository {
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>>
-  abrirStreamStatusMensagemDestinatarioNuvem(List<String> listaIdMensagens) {
+  abrirStreamStatusMensagemDestinatarioNuvem(String idUSuario) {
     return firestoreService.abrirStreamStatusMensagemDestinatarioNuvem(
-      listaIdMensagens,
+      idUSuario,
     );
   }
 

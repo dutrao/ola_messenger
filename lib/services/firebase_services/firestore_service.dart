@@ -176,19 +176,23 @@ class FirestoreService {
 
   Future<void> adicionarStatusMensagemDestinatarioNuvem(
     StatusMensagemDestinatario statusMensagemDestinatario,
-    String idConversa,
-    String idMensagem,
-  ) async {
+    Mensagem mensagem,
+    List<String> listaIdParticipantes 
+  ) async {    
     await firestore
         .collection('conversas')
-        .doc(idConversa)
+        .doc(mensagem.idConversa)
         .collection('mensagens')
-        .doc(idMensagem)
+        .doc(mensagem.idMensagem)
         .collection('statusMensagemDestinatarios')
-        .doc(statusMensagemDestinatario.idDestinatario)
+        .doc(statusMensagemDestinatario.idMensagem)
         .set({
-          'statusMensagemDestinatarios': statusMensagemDestinatario
-              .toMap()['statusMensagemDestinatarios'],
+          'listaIdsParticipantes': listaIdParticipantes, 
+          'idMensagem': statusMensagemDestinatario.idMensagem,
+          'idDestinatario': statusMensagemDestinatario.idDestinatario,
+          'horarioLido': statusMensagemDestinatario.horarioLido,
+          'horarioRecebido': statusMensagemDestinatario.horarioRecebimento,
+          'statusMensagemSincronizado': statusMensagemDestinatario.statusMensagemSincronizado
         });
   }
 
@@ -208,10 +212,10 @@ class FirestoreService {
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>>
-  abrirStreamStatusMensagemDestinatarioNuvem(List<String> idMensagens) {
+  abrirStreamStatusMensagemDestinatarioNuvem(String idUsuario) {
     return firestore
-        .collection('statusMensagemDestinatarios')
-        .where('idMensagem', whereIn: idMensagens)
+        .collectionGroup('statusMensagemDestinatarios')
+        .where('listaIdsParticipantes', arrayContains: idUsuario)
         .snapshots();
   }
 }

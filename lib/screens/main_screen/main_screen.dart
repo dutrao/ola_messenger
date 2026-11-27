@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ola_messenger/model/conversa.dart';
 import 'package:ola_messenger/model/mensagem.dart';
+import 'package:ola_messenger/model/status_mensagem_destinatario.dart';
 import 'package:ola_messenger/model/usuario.dart';
 import 'package:ola_messenger/model/usuario_conversa.dart';
 import 'package:ola_messenger/screens/home_screen/home_screen.dart';
@@ -62,13 +63,12 @@ class _MainScreenState extends State<MainScreen> {
             );
           });
 
-          subscriptionMensagemNuvem = storage.abrirStreamMensagensIdUsuario(
-            storage.pegarUsuario()!.uid,
-          ).listen((event) async {
+      subscriptionMensagemNuvem = storage
+          .abrirStreamMensagensIdUsuario(storage.pegarUsuario()!.uid)
+          .listen((event) async {
             List<Mensagem> listaMensagens = [];
 
             final dados = event.docs.map((doc) => doc.data()).toList();
-
 
             for (final dado in dados) {
               print('Mensagem recebida: ${dado['idMensagem']}');
@@ -76,6 +76,21 @@ class _MainScreenState extends State<MainScreen> {
             }
 
             await storage.adicionarListaMensagensLocal(listaMensagens);
+          });
+
+      subscriptionStatusMensagemDestinatarioNuvem = storage
+          .abrirStreamStatusMensagemDestinatarioNuvem(
+            storage.pegarUsuario()!.uid,
+          )
+          .listen((event) {
+            List<StatusMensagemDestinatario> listaStatusMensagemDestinatario =
+                event.docs
+                    .map((e) => StatusMensagemDestinatario.fromMap(e.data()))
+                    .toList();
+
+            storage.adicionarListaStatusMensagemDestinatarioLocal(
+              listaStatusMensagemDestinatario,
+            );
           });
       print("numero usuarios local: ${storage.listaTodosUsuarios.length}");
     });
