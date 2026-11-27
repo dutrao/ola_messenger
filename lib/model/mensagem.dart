@@ -9,7 +9,7 @@ class Mensagem {
   String texto;  
   DateTime horarioEnvio; 
   StatusMensagem statusMensagem;
-  bool sincronizado;
+  bool mensagemSincronizado;
 
   Mensagem({
     required this.idMensagem,
@@ -18,7 +18,7 @@ class Mensagem {
     required this.idConversa,
     required this.horarioEnvio,
     required this.statusMensagem,
-    required this.sincronizado,
+    required this.mensagemSincronizado,
   });
 
   factory Mensagem.fromMap(Map<String, dynamic> map) {
@@ -37,7 +37,7 @@ class Mensagem {
         map['statusMensagem'] as String,
       ),
 
-      sincronizado: map['sincronizado'] as bool,
+      mensagemSincronizado: map['mensagemSincronizado'] as bool,
     );
   }
 
@@ -49,7 +49,7 @@ class Mensagem {
       'conteudo': texto,
       'horarioEnvio': horarioEnvio,
       'statusMensagem': statusMensagem.name,
-      'sincronizado': sincronizado,
+      'mensagemSincronizado': mensagemSincronizado,
     };
   }
 }

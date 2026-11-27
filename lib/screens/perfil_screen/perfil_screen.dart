@@ -48,7 +48,7 @@ class _PerfilScreenState extends State<PerfilScreen> {
       idUsuario: idUsuario,
       nome: nomeController.text,
       sobrenome: sobrenomeController.text,
-      sincronizado: true,
+      usuarioSincronizado: true,
     );
     final timer = Timer(Duration(seconds: 6), () {
       if(!mounted)return;

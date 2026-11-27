@@ -57,6 +57,7 @@ class Repository {
   Future<List<Usuario>> pegarListaUsuarios() async {
     return await usuarioDao.pegarListaUsuarios();
   }
+  
 
   ////FUNÇÕES RELACIONADAS A USUARIOCONVERSA
 
@@ -66,25 +67,37 @@ class Repository {
     await usuarioConversaDao.adicionarUsuarioConversaLocal(usuarioConversa);
   }
 
-  Future<void>adicionarOuAtualizarUsuarioConversaLocal(
+  Future<void> adicionarOuAtualizarUsuarioConversaLocal(
     UsuarioConversa usuarioConversa,
   ) async {
-    await usuarioConversaDao
-        .adicionarOuAtualizarUsuarioConversaLocal(usuarioConversa);
+    await usuarioConversaDao.adicionarOuAtualizarUsuarioConversaLocal(
+      usuarioConversa,
+    );
   }
 
-  Future<void>removerUsuarioConversaLocal(
+    Future<void> adicionarListaUsuarioConversaLocal(
+    List<UsuarioConversa> listaUsuarioConversas,
+  ) async {
+    await usuarioConversaDao.adicionarListaUsuarioConversaLocal(listaUsuarioConversas);      
+    
+  }
+
+  Future<void> removerUsuarioConversaLocal(
     UsuarioConversa usuarioConversa,
   ) async {
-    await usuarioConversaDao
-        .removerUsuarioConversaLocal(usuarioConversa);
+    await usuarioConversaDao.removerUsuarioConversaLocal(usuarioConversa);
   }
-
 
   Future<void> adicionarUsuarioConversaNuvem(
-    UsuarioConversa usuarioConversa,
+   String idUsuario01, String idUsuario02, 
+    Conversa conversa,
+   
   ) async {
-    await firestoreService.adicionarUsuarioConversaNuvem(usuarioConversa);
+    await firestoreService.adicionarUsuarioConversaNuvem(
+      idUsuario01,
+      idUsuario02,
+      conversa, 
+    );
   }
 
   Future<Conversa?> pegarConversaEntreDoisUsuariosLocal(
@@ -102,31 +115,45 @@ class Repository {
     await conversaDao.adicionarConversaLocal(conversa);
   }
 
-  Future<void> adicionarConversaNuvem(Conversa conversa) async {
-    await firestoreService.adicionarConversaNuvem(conversa);
+  Future<void> adicionarConversaNuvem(
+    Conversa conversa,    
+  ) async {
+    await firestoreService.adicionarConversaNuvem(
+      conversa,    
+    );
   }
 
   Future<void> adicionarOuAtualizarConversaLocal(Conversa conversa) async {
     await conversaDao.adicionarOuAtualizarConversaLocal(conversa);
   }
 
+  Future<void> adicionarListaConversaLocal(List<Conversa> listaConversas) async {
+    await conversaDao.adicionarListaConversaLocal(listaConversas);
+  }
+
   Future<void> removerConversaLocal(Conversa conversa) async {
     await conversaDao.removerConversaLocal(conversa);
   }
 
-  Future<List<String>> buscarListaIdConversasUsuarioNuvem(String idUsuario) async {
+  Future<List<String>> buscarListaIdConversasUsuarioNuvem(
+    String idUsuario,
+  ) async {
     return await firestoreService.buscarListaIdConversasUsuarioNuvem(idUsuario);
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamConversaNuvem(
-    List<String> listaIdConversa,
+    String idUsuario,
   ) {
-    return firestoreService.abrirStreamConversaNuvem(listaIdConversa);
+    return firestoreService.abrirStreamConversaNuvem(idUsuario);
   }
 
   ////FUNÇÕES RELACIONADAS A MENSAGEM
   Future<void> adicionarMensagemLocal(Mensagem mensagem) async {
     await mensagemDao.adicionarMensagemLocal(mensagem);
+  }
+
+  Future<void> adicionarListaMensagensLocal(List<Mensagem> listaMensagens) async {
+    await mensagemDao.adicionarListaMensagensLocal(listaMensagens);
   }
 
   Future<void> removerMensagemLocal(Mensagem mensagem) async {
@@ -139,8 +166,12 @@ class Repository {
     return await mensagemDao.buscarListaMensagensPorIdConversa(idConversa);
   }
 
-  Future<List<String>> buscarListaIdMensagensUsuarioNuvem(List<String> listaIdConversas) async {
-    return await firestoreService.buscarListaIdMensagensUsuarioNuvem(listaIdConversas);
+  Future<List<String>> buscarListaIdMensagensUsuarioNuvem(
+    List<String> listaIdConversas,
+  ) async {
+    return await firestoreService.buscarListaIdMensagensUsuarioNuvem(
+      listaIdConversas,
+    );
   }
 
   Stream<List<Mensagem>> abrirStreamMensagensLocal(String idConversa) {
@@ -163,14 +194,13 @@ class Repository {
     await firestoreService.buscar100MensagensNuvemPorConversa(idConversa);
   }
 
-  Future<void> adicionarMensagemNuvem(Mensagem mensagem) async {
-    await firestoreService.adicionarMensagemNuvem(mensagem);
+  Future<void> adicionarMensagemNuvem(Mensagem mensagem, List<String> idParticipantes) async {
+    await firestoreService.adicionarMensagemNuvem(mensagem, idParticipantes);
   }
 
-  Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamMensagensPorListaIdConversa(
-    List<String> listaIdConversa,
-  ) {
-    return firestoreService.abrirStreamMensagensPorIdConversa(listaIdConversa);
+  Stream<QuerySnapshot<Map<String, dynamic>>>
+  abrirStreamMensagensIdUsuario(String idusuario) {
+    return firestoreService.abrirStreamMensagensIdUsuario(idusuario);
   }
 
   ////FUNÇÕES RELACIONADAS A SINCRONIZAÇÃO
@@ -184,12 +214,7 @@ class Repository {
       // TODO
     }
   }
-
-  Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamUsuarioConversaNuvem(
-    String idUsuario,
-  ) {
-    return firestoreService.abrirStreamUsuarioConversaNuvem(idUsuario);
-  }
+ 
 
   // FUNÇÕES RELACIONADAS A STATUSMENSAGEMDESTINATARIO
   Future<void> adicionarMensagemDestinatarioLocal(
@@ -200,7 +225,7 @@ class Repository {
     );
   }
 
-  Future<void> adicionarListaMensagemDestinatarioLocal(
+  Future<void> adicionarListaStatusMensagemDestinatarioLocal(
     List<StatusMensagemDestinatario> listaMensagemDestinatario,
   ) async {
     await mensagemDestinatarioDao.adicionarListaStatusMensagemDestinaraioLocal(
@@ -210,9 +235,12 @@ class Repository {
 
   Future<void> adicionarStatusMensagemDestinatarioNuvem(
     StatusMensagemDestinatario mensagemDestinatario,
+    String idUsuarioRemetente, String idUsuarioDestinatario
   ) async {
     await firestoreService.adicionarStatusMensagemDestinatarioNuvem(
-      mensagemDestinatario,
+      mensagemDestinatario, 
+      idUsuarioRemetente, 
+      idUsuarioDestinatario
     );
   }
 
@@ -234,7 +262,9 @@ class Repository {
 
   Stream<QuerySnapshot<Map<String, dynamic>>>
   abrirStreamStatusMensagemDestinatarioNuvem(List<String> listaIdMensagens) {
-    return firestoreService.abrirStreamStatusMensagemDestinatarioNuvem(listaIdMensagens);
+    return firestoreService.abrirStreamStatusMensagemDestinatarioNuvem(
+      listaIdMensagens,
+    );
   }
 
   Future<List<StatusMensagemDestinatario>>
@@ -254,4 +284,5 @@ class Repository {
           idDestinatario,
         );
   }
+ 
 }

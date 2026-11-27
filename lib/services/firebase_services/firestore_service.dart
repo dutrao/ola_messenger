@@ -24,12 +24,34 @@ class FirestoreService {
     return listaUsuarios;
   }
 
+  Stream<QuerySnapshot<Map<String, dynamic>>>
+  abrirStreamUsuarioConversasDoUsuario(String idUsuario) {
+    return firestore
+        .collectionGroup('usuarioConversas')
+        .where('idUsuario', isEqualTo: idUsuario)
+        .snapshots();
+  }
+
   //FUNÇÕES RELACIONADAS A MENSAGEM
-  Future<void> adicionarMensagemNuvem(Mensagem mensagem) async {
+  Future<void> adicionarMensagemNuvem(
+    Mensagem mensagem,
+    List<String> idParticipantes,
+  ) async {
     await firestore
+        .collection('conversas')
+        .doc(mensagem.idConversa)
         .collection('mensagens')
         .doc(mensagem.idMensagem)
-        .set(mensagem.toMap());
+        .set({
+          'idParticipantes': idParticipantes,
+          'idMensagem': mensagem.idMensagem,
+          'idConversa': mensagem.idConversa,
+          'idRemetente': mensagem.idRemetente,
+          'conteudo': mensagem.texto,
+          'horarioEnvio': mensagem.horarioEnvio,
+          'statusMensagem': mensagem.statusMensagem.name,
+          'mensagemSincronizado': mensagem.mensagemSincronizado,
+        });
   }
 
   Future<List<Mensagem>> buscarTodasMensagensNuvem(Mensagem mensagem) async {
@@ -41,7 +63,9 @@ class FirestoreService {
     return listaTodasMensagens;
   }
 
-  Future<List<String>> buscarListaIdMensagensUsuarioNuvem(List<String> listaIdConversas) async {
+  Future<List<String>> buscarListaIdMensagensUsuarioNuvem(
+    List<String> listaIdConversas,
+  ) async {
     List<String> listaIdMensagens = [];
     final resultados = await firestore
         .collection('mensagens')
@@ -83,33 +107,36 @@ class FirestoreService {
     return listaTodasMensagens.reversed.toList();
   }
 
-  Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamMensagensPorIdConversa(
-   List<String> listaIdConversa,
+  Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamMensagensIdUsuario(
+    String idUsuario,
   ) {
     return firestore
-        .collection('mensagens')
-        .where('idConversa', whereIn: listaIdConversa)
+        .collectionGroup('mensagens')
+        .where('idParticipantes', arrayContains: idUsuario)
         .snapshots();
   }
 
   //FUNÇÕES RELACIONADAS A USUARIOCONVERSA
 
   Future<void> adicionarUsuarioConversaNuvem(
-    UsuarioConversa usuarioConversa,
+    String idUsuario01,
+    String idUsuario02,
+    Conversa conversa,
   ) async {
-    await firestore
-        .collection('usuarioConversa')
-        .doc('${usuarioConversa.idUsuario}_${usuarioConversa.idConversa}')
-        .set(usuarioConversa.toMap());
-  }
-
-  Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamUsuarioConversaNuvem(
-    String idUsuario,
-  ) {
-    return firestore
-        .collection('usuarioConversa')
-        .where('idUsuario', isEqualTo: idUsuario)
-        .snapshots();
+    await firestore.collection('conversas').doc(conversa.idConversa).update({
+      'participantes': {
+        idUsuario01: {
+          'idUsuario': idUsuario01,
+          'idConversa': conversa.idConversa,
+          'usuarioConversaSincronizado': true,
+        },
+        idUsuario02: {
+          'idUsuario': idUsuario02,
+          'idConversa': conversa.idConversa,
+          'usuarioConversaSincronizado': true,
+        },
+      },
+    });
   }
 
   //FUNÇÕES RELACIONADAS A CONVERSA
@@ -137,11 +164,11 @@ class FirestoreService {
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamConversaNuvem(
-    List<String> listaIdConversa,    
-  )  {
+    String idUsuario,
+  ) {
     return firestore
         .collection('conversas')
-        .where('idConversa', whereIn: listaIdConversa)
+        .where('participantes.$idUsuario.idUsuario', isEqualTo: idUsuario)
         .snapshots();
   }
 
@@ -149,13 +176,20 @@ class FirestoreService {
 
   Future<void> adicionarStatusMensagemDestinatarioNuvem(
     StatusMensagemDestinatario statusMensagemDestinatario,
+    String idConversa,
+    String idMensagem,
   ) async {
     await firestore
-        .collection('mensagemDestinatarios')
-        .doc(
-          '${statusMensagemDestinatario.idMensagem}_${statusMensagemDestinatario.idDestinatario}',
-        )
-        .set(statusMensagemDestinatario.toMap());
+        .collection('conversas')
+        .doc(idConversa)
+        .collection('mensagens')
+        .doc(idMensagem)
+        .collection('statusMensagemDestinatarios')
+        .doc(statusMensagemDestinatario.idDestinatario)
+        .set({
+          'statusMensagemDestinatarios': statusMensagemDestinatario
+              .toMap()['statusMensagemDestinatarios'],
+        });
   }
 
   Future<List<String>> buscarListaConversasNuvemPorUsuario(

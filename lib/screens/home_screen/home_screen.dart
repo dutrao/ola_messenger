@@ -1,10 +1,6 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:ola_messenger/model/usuario.dart';
 import 'package:ola_messenger/screens/conversa_screen/conversa_screen.dart';
-import 'package:ola_messenger/screens/perfil_screen/perfil_screen.dart';
-import 'package:ola_messenger/storage/storage.dart';
-import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
 

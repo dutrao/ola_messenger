@@ -17,7 +17,7 @@ class MensagemDao {
             idConversa: mensagem.idConversa,
             texto: mensagem.texto,
             horarioEnvio: mensagem.horarioEnvio,
-            sincronizado: mensagem.sincronizado,
+            sincronizado: mensagem.mensagemSincronizado,
             idRemetente: mensagem.idRemetente,
             statusMensagem: mensagem.statusMensagem.name,
           ),
@@ -30,7 +30,7 @@ class MensagemDao {
     )..where((tbl) => tbl.idMensagem.equals(mensagem.idMensagem))).go();
   }
 
-  Future<void> adicionarListaMensagemLocal(
+  Future<void> adicionarListaMensagensLocal(
     List<Mensagem> listaMensagens,
   ) async {
     await database.batch((batch) {
@@ -42,7 +42,7 @@ class MensagemDao {
             idConversa: mensagem.idConversa,
             texto: mensagem.texto,
             horarioEnvio: mensagem.horarioEnvio,
-            sincronizado: mensagem.sincronizado,
+            sincronizado: mensagem.mensagemSincronizado,
             idRemetente: mensagem.idRemetente,
             statusMensagem: mensagem.statusMensagem.name,
           );
@@ -60,7 +60,7 @@ class MensagemDao {
             idConversa: mensagem.idConversa,
             texto: mensagem.texto,
             horarioEnvio: mensagem.horarioEnvio,
-            sincronizado: mensagem.sincronizado,
+            sincronizado: mensagem.mensagemSincronizado,
             idRemetente: mensagem.idRemetente,
             statusMensagem: mensagem.statusMensagem.name,
           ),
@@ -92,7 +92,7 @@ class MensagemDao {
         idConversa: resultado.idConversa,
         texto: resultado.texto,
         horarioEnvio: resultado.horarioEnvio,
-        sincronizado: resultado.sincronizado,
+        mensagemSincronizado: resultado.sincronizado,
         idRemetente: resultado.idRemetente,
         statusMensagem: StatusMensagem.values.byName(resultado.statusMensagem),
       );
@@ -113,7 +113,7 @@ class MensagemDao {
           texto: resultado.texto,
           idConversa: resultado.idConversa,
           horarioEnvio: resultado.horarioEnvio,
-          sincronizado: resultado.sincronizado,
+          mensagemSincronizado: resultado.sincronizado,
           idRemetente: resultado.idRemetente,
           statusMensagem: StatusMensagem.values.byName(
             resultado.statusMensagem,
@@ -137,7 +137,7 @@ class MensagemDao {
               idConversa: resultado.idConversa,
               texto: resultado.texto,
               horarioEnvio: resultado.horarioEnvio,
-              sincronizado: resultado.sincronizado,
+              mensagemSincronizado: resultado.sincronizado,
               idRemetente: resultado.idRemetente,
               statusMensagem: StatusMensagem.values.byName(
                 resultado.statusMensagem,

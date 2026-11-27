@@ -13,7 +13,7 @@ class UsuarioDao {
             idUsuario: usuario.idUsuario,
             nomeUsuario: usuario.nome,
             sobrenomeUsuario: usuario.sobrenome,
-            sincronizado: usuario.sincronizado,
+            sincronizado: usuario.usuarioSincronizado,
           ),
         );
   }
@@ -27,7 +27,7 @@ class UsuarioDao {
             idUsuario: e.idUsuario,
             nomeUsuario: e.nome,
             sobrenomeUsuario: e.sobrenome,
-            sincronizado: e.sincronizado,
+            sincronizado: e.usuarioSincronizado,
           );
         }).toList(),
       );
@@ -43,7 +43,7 @@ class UsuarioDao {
           idUsuario: resposta.idUsuario,
           nome: resposta.nomeUsuario,
           sobrenome: resposta.sobrenomeUsuario,
-          sincronizado: resposta.sincronizado,
+          usuarioSincronizado: resposta.sincronizado,
         ),
       );
     }

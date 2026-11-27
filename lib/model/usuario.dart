@@ -2,13 +2,13 @@ class Usuario {
   String idUsuario;
   String nome;
   String sobrenome;
-  bool sincronizado;
+  bool usuarioSincronizado;
 
   Usuario({
     required this.idUsuario,
     required this.nome,
     required this.sobrenome,
-    required this.sincronizado,
+    required this.usuarioSincronizado,
   });
 
   factory Usuario.fromMap(Map<String, dynamic> map) {
@@ -16,7 +16,7 @@ class Usuario {
       idUsuario: map["idUsuario"],
       nome: map["nome"],
       sobrenome: map["sobrenome"],
-      sincronizado: map["sincronizado"],
+      usuarioSincronizado: map["usuarioSincronizado"],
     );
   }
 
@@ -25,7 +25,7 @@ class Usuario {
       "idUsuario": idUsuario,
       "nome": nome,
       "sobrenome": sobrenome,
-      "sincronizado": sincronizado,
+      "usuarioSincronizado": usuarioSincronizado,
     };
   }
 }

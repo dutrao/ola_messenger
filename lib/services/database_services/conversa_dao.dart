@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart';
 import 'package:ola_messenger/database/database.dart';
 import 'package:ola_messenger/model/conversa.dart';
 
@@ -14,7 +13,7 @@ class ConversaDao {
           ConversaTabelaCompanion.insert(
             idConversa: conversa.idConversa,
             isGrupo: conversa.isGrupo,
-            sincronizado: conversa.sincronizado,
+            sincronizado: conversa.conversaSincronizado,
           ),
         );
   }
@@ -29,7 +28,7 @@ class ConversaDao {
           return ConversaTabelaCompanion.insert(
             idConversa: conversa.idConversa,
             isGrupo: conversa.isGrupo,
-            sincronizado: conversa.sincronizado,
+            sincronizado: conversa.conversaSincronizado,
           );
         }).toList(),
       );
@@ -43,7 +42,7 @@ class ConversaDao {
           ConversaTabelaCompanion.insert(
             idConversa: conversa.idConversa,
             isGrupo: conversa.isGrupo,
-            sincronizado: conversa.sincronizado,
+            sincronizado: conversa.conversaSincronizado,
           ),
         );
   }
@@ -62,7 +61,7 @@ class ConversaDao {
         Conversa(
           isGrupo: resultado.isGrupo,
           idConversa: resultado.idConversa,
-          sincronizado: resultado.sincronizado,
+          conversaSincronizado: resultado.sincronizado,
         ),
       );
     }
@@ -76,7 +75,7 @@ class ConversaDao {
     return Conversa(
       idConversa: resultado.idConversa,
       isGrupo: resultado.isGrupo,
-      sincronizado: resultado.sincronizado,
+      conversaSincronizado: resultado.sincronizado,
     );
   }
 }

@@ -53,6 +53,7 @@ class Storage extends ChangeNotifier {
     return await repository.pegarListaUsuarios();
   }
 
+
   Future<void> atualizarListaTodosUsuarios() async {
     listaTodosUsuarios = await repository.pegarListaUsuarios();
     notifyListeners();
@@ -66,9 +67,21 @@ class Storage extends ChangeNotifier {
   }
 
   Future<void> adicionarUsuarioConversaNuvem(
-    UsuarioConversa usuarioConversa,
+    String idUsuario01, String idUsuario02, 
+    Conversa conversa,
   ) async {
-    await repository.adicionarUsuarioConversaNuvem(usuarioConversa);
+    await repository.adicionarUsuarioConversaNuvem(
+      idUsuario01,
+      idUsuario02,
+      conversa,
+    );
+  }
+
+   Future<void> adicionarListaUsuarioConversaLocal(
+    List<UsuarioConversa> listaUsuarioConversas,
+  ) async {
+    await repository.adicionarListaUsuarioConversaLocal(listaUsuarioConversas);      
+    
   }
 
   Future<void> adicionarOuAtualizarUsuarioConversaLocal(
@@ -92,12 +105,7 @@ class Storage extends ChangeNotifier {
       idUsuario02,
     );
   }
-
-  Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamUsuarioConversaNuvem(
-    String idUsuario,
-  ) {
-    return repository.abrirStreamUsuarioConversaNuvem(idUsuario);
-  }
+ 
 
   ////FUNÇÕES RELACIONADAS A CONVERSA
   Future<void> adicionarConversaLocal(Conversa conversa) async {
@@ -106,6 +114,10 @@ class Storage extends ChangeNotifier {
 
   Future<void> adicionarConversaNuvem(Conversa conversa) async {
     await repository.adicionarConversaNuvem(conversa);
+  }
+
+  Future<void> adicionarListaConversaLocal(List<Conversa> listaConversas) async {
+    await repository.adicionarListaConversaLocal(listaConversas);
   }
 
   Future<void> adicionarOuAtualizarConversaLocal(Conversa conversa) async {
@@ -121,9 +133,9 @@ class Storage extends ChangeNotifier {
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamConversaNuvem(
-    List<String> listaIdConversa,
+    String idUsuario,
   ) {
-    return repository.abrirStreamConversaNuvem(listaIdConversa);
+    return repository.abrirStreamConversaNuvem(idUsuario);
   }
 
   ////FUNÇÕES RELACIONADAS A MENSAGEM
@@ -131,8 +143,12 @@ class Storage extends ChangeNotifier {
     await repository.adicionarMensagemLocal(mensagem);
   }
 
-  Future<void> adicionarMensagemNuvem(Mensagem mensagem) async {
-    await repository.adicionarMensagemNuvem(mensagem);
+  Future<void> adicionarMensagemNuvem(Mensagem mensagem, List<String> idParticipantes) async {
+    await repository.adicionarMensagemNuvem(mensagem, idParticipantes);
+  }
+
+  Future<void> adicionarListaMensagensLocal(List<Mensagem> listaMensagens) async {
+    await repository.adicionarListaMensagensLocal(listaMensagens);
   }
 
   Future<void> adicionarOuAtualizarMensagemLocal(Mensagem mensagem) async {
@@ -169,21 +185,17 @@ class Storage extends ChangeNotifier {
     await repository.removerMensagemLocal(mensagem);
   }
 
-  Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamMensagensPorListaIdConversa(
-    List<String> listaIdConversa,
+  Stream<QuerySnapshot<Map<String, dynamic>>> abrirStreamMensagensIdUsuario(
+    String idUsuario,
   ) {
-    return repository.abrirStreamMensagensPorListaIdConversa(listaIdConversa);
+    return repository.abrirStreamMensagensIdUsuario(idUsuario);
   }
 
   ////FUNÇÕES RELACIONADAS A SINCRONIZAÇÃO
   Future<void> sincronizarUsuarioNuvemParaLocal() async {
     await repository.sincronizarUsuarioNuvemParaLocal();
   }
-
-  Stream<QuerySnapshot<Map<String, dynamic>>>
-  sincronizarUsuarioConversasNuvemParaLocal(String idUsuario) {
-    return repository.abrirStreamUsuarioConversaNuvem(idUsuario);
-  }
+ 
 
   // FUNÇÕES RELACIONADAS A STATUSMENSAGEMDESTINATARIO
   Future<void> adicionarStatusMensagemDestinatarioLocal(
@@ -194,17 +206,20 @@ class Storage extends ChangeNotifier {
 
   Future<void> adicionarStatusMensagemDestinatarioNuvem(
     StatusMensagemDestinatario mensagemDestinatario,
+    String idUsuarioRemetente, String idUsuarioDestinatario
   ) async {
     await repository.adicionarStatusMensagemDestinatarioNuvem(
       mensagemDestinatario,
+      idUsuarioRemetente,
+      idUsuarioDestinatario
     );
   }
 
-  Future<void> adicionarListaMensagemDestinatarioLocal(
-    List<StatusMensagemDestinatario> listaMensagemDestinatario,
+  Future<void> adicionarListaStatusMensagemDestinatarioLocal(
+    List<StatusMensagemDestinatario> listaStatusMensagemDestinatario,
   ) async {
-    await repository.adicionarListaMensagemDestinatarioLocal(
-      listaMensagemDestinatario,
+    await repository.adicionarListaStatusMensagemDestinatarioLocal(
+      listaStatusMensagemDestinatario,
     );
   }
 

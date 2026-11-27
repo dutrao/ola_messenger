@@ -15,7 +15,7 @@ class StatusMensagemDestinatarioDao {
           StatusMensagemDestinatarioTabelaCompanion.insert(
             idDestinatario: mensagemDestinatario.idDestinatario,
             idMensagem: mensagemDestinatario.idMensagem,
-            sincronizado: mensagemDestinatario.sincronizado,
+            sincronizado: mensagemDestinatario.statusMensagemSincronizado,
           ),
         );
   }
@@ -29,7 +29,7 @@ class StatusMensagemDestinatarioDao {
           StatusMensagemDestinatarioTabelaCompanion.insert(
             idDestinatario: mensagemDestinatario.idDestinatario,
             idMensagem: mensagemDestinatario.idMensagem,
-            sincronizado: mensagemDestinatario.sincronizado,
+            sincronizado: mensagemDestinatario.statusMensagemSincronizado,
           ),
         );
   }
@@ -56,7 +56,7 @@ class StatusMensagemDestinatarioDao {
           return StatusMensagemDestinatarioTabelaCompanion.insert(
             idDestinatario: mensagemDestinatario.idDestinatario,
             idMensagem: mensagemDestinatario.idMensagem,
-            sincronizado: mensagemDestinatario.sincronizado,
+            sincronizado: mensagemDestinatario.statusMensagemSincronizado,
           );
         }).toList(),
       );
@@ -76,7 +76,7 @@ class StatusMensagemDestinatarioDao {
           idMensagem: resultado.idMensagem,
           horarioRecebimento: resultado.horarioRecebimento,
           horarioLido: resultado.horarioLido,
-          sincronizado: resultado.sincronizado,
+          statusMensagemSincronizado: resultado.sincronizado,
         ),
       );
     }
@@ -100,7 +100,7 @@ class StatusMensagemDestinatarioDao {
       idMensagem: resultado.idMensagem,
       horarioRecebimento: resultado.horarioRecebimento,
       horarioLido: resultado.horarioLido,
-      sincronizado: resultado.sincronizado,
+      statusMensagemSincronizado: resultado.sincronizado,
     );
   }
 }

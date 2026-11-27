@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:ola_messenger/model/conversa.dart';
 import 'package:ola_messenger/model/mensagem.dart';
-import 'package:ola_messenger/model/status_mensagem_destinatario.dart';
 import 'package:ola_messenger/model/usuario.dart';
 import 'package:ola_messenger/model/usuario_conversa.dart';
 import 'package:ola_messenger/screens/home_screen/home_screen.dart';
@@ -21,7 +19,6 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   late final Storage storage;
-  late final Storage  storageEstado;
   StreamSubscription? subscriptionConversaNuvem;
   StreamSubscription? subscriptionMensagemNuvem;
   StreamSubscription? subscriptionUsuarioConversaNuvem;
@@ -30,99 +27,55 @@ class _MainScreenState extends State<MainScreen> {
   @override
   void initState() {
     super.initState();
-    storageEstado = context.watch<Storage>();
     storage = context.read<Storage>();
     Future.microtask(() async {
       await storage.sincronizarUsuarioNuvemParaLocal();
       await storage.atualizarListaTodosUsuarios();
-      subscriptionUsuarioConversaNuvem = storage
-          .abrirStreamUsuarioConversaNuvem(storage.pegarUsuario()!.uid)
-          .listen((event) async {
-            storageEstado.listaIdConversasUsuarioNuvem = event.docs.map((e) => e.data()['idConversa'].toString(),).toList();
-            for (final change in event.docChanges) {
-              if (change.type == DocumentChangeType.added) {
-                final usuarioConversa = UsuarioConversa.fromMap(
-                  change.doc.data()!,
-                );
-                await storage.adicionarUsuarioConversaLocal(usuarioConversa);
-              } else if (change.type == DocumentChangeType.modified) {
-                final usuarioConversa = UsuarioConversa.fromMap(
-                  change.doc.data()!,
-                );
-                await storage.adicionarOuAtualizarUsuarioConversaLocal(
-                  usuarioConversa,
-                );
-              } else if (change.type == DocumentChangeType.removed) {
-                final usuarioConversa = UsuarioConversa.fromMap(
-                  change.doc.data()!,
-                );
-                await storage.removerUsuarioConversaLocal(usuarioConversa);
-              }
-            }
-          });
       subscriptionConversaNuvem = storage
-          .abrirStreamConversaNuvem(storageEstado.listaIdConversasUsuarioNuvem)
-          .listen((event) async {            
-            for (final change in event.docChanges) {
-              if (change.type == DocumentChangeType.added) {
-                final conversa = Conversa.fromMap(change.doc.data()!);
-                await storage.adicionarConversaLocal(conversa);
-              } else if (change.type == DocumentChangeType.modified) {
-                final conversa = Conversa.fromMap(change.doc.data()!);
-                await storage.adicionarOuAtualizarConversaLocal(conversa);
-              } else if (change.type == DocumentChangeType.removed) {
-                final conversa = Conversa.fromMap(change.doc.data()!);
-                await storage.removerConversaLocal(conversa);
-              }
-            }
-          });
-
-      subscriptionMensagemNuvem = storage
-          .abrirStreamMensagensPorListaIdConversa(storageEstado.listaIdConversasUsuarioNuvem)
+          .abrirStreamConversaNuvem(storage.pegarUsuario()!.uid)
           .listen((event) async {
-            storageEstado.listaIdMensagensUsuarioNuvem = event.docs.map((e) => e.data()['idMensagem'].toString(),).toList();
-            for (final change in event.docChanges) {
-              if (change.type == DocumentChangeType.added) {
-                final mensagem = Mensagem.fromMap(change.doc.data()!);
-                await storage.adicionarMensagemLocal(mensagem);
-              } else if (change.type == DocumentChangeType.modified) {
-                final mensagem = Mensagem.fromMap(change.doc.data()!);
-                await storage.adicionarOuAtualizarMensagemLocal(mensagem);
-              } else if (change.type == DocumentChangeType.removed) {
-                final mensagem = Mensagem.fromMap(change.doc.data()!);
-                await storage.removerMensagemLocal(mensagem);
-              }
-            }
-          });
+            List<Conversa> listaConversas = [];
+            List<UsuarioConversa> listaUsuarioConversas = [];
 
-      subscriptionStatusMensagemDestinatarioNuvem = storage
-          .abrirStreamStatusMensagemDestinatarioNuvem(listaIdMensagens)
-          .listen((event) async {
-            for (final change in event.docChanges) {
-              if (change.type == DocumentChangeType.added) {
-                final statusMensagemDestinatario =
-                    StatusMensagemDestinatario.fromMap(change.doc.data()!);
+            final dados = event.docs.map((doc) => doc.data()).toList();
 
-                await storage.adicionarStatusMensagemDestinatarioLocal(
-                  statusMensagemDestinatario,
-                );
-              } else if (change.type == DocumentChangeType.modified) {
-                final statusMensagemDestinatario =
-                    StatusMensagemDestinatario.fromMap(change.doc.data()!);
+            for (final dado in dados) {
+              listaConversas.add(Conversa.fromMap(dado));
 
-                await storage
-                    .adicionarOuAtualizarStatusMensagemDestinatarioLocal(
-                      statusMensagemDestinatario,
-                    );
-              } else if (change.type == DocumentChangeType.removed) {
-                final statusMensagemDestinatario =
-                    StatusMensagemDestinatario.fromMap(change.doc.data()!);
+              final participantes = Map<String, dynamic>.from(
+                dado['participantes'] ?? {},
+              );
 
-                await storage.removerStatusMensagemDestinatarioLocal(
-                  statusMensagemDestinatario,
+              for (final participante in participantes.values) {
+                listaUsuarioConversas.add(
+                  UsuarioConversa.fromMap(
+                    Map<String, dynamic>.from(participante),
+                  ),
                 );
               }
             }
+
+            await storage.adicionarListaConversaLocal(listaConversas);
+
+            await storage.adicionarListaUsuarioConversaLocal(
+              listaUsuarioConversas,
+            );
+          });
+
+          subscriptionMensagemNuvem = storage.abrirStreamMensagensIdUsuario(
+            storage.pegarUsuario()!.uid,
+          ).listen((event) async {
+            List<Mensagem> listaMensagens = [];
+
+            final dados = event.docs.map((doc) => doc.data()).toList();
+
+
+            for (final dado in dados) {
+              print('Mensagem recebida: ${dado['idMensagem']}');
+              listaMensagens.add(Mensagem.fromMap(dado));
+            }
+
+            await storage.adicionarListaMensagensLocal(listaMensagens);
           });
       print("numero usuarios local: ${storage.listaTodosUsuarios.length}");
     });
@@ -171,4 +124,6 @@ class _MainScreenState extends State<MainScreen> {
       body: HomeScreen(listaTodosUsuarios: listaTodosUsuarios),
     );
   }
+
+  Future<void> sincronizarPrincipaisDadosUsuarioNuvemParaLocal() async {}
 }

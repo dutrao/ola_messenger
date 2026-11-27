@@ -17,7 +17,7 @@ class UsuarioConversaDao {
           UsuarioConversaTabelaCompanion.insert(
             idUsuario: usuarioConversa.idUsuario,
             idConversa: usuarioConversa.idConversa,
-            sincronizado: usuarioConversa.sincronizado,
+            sincronizado: usuarioConversa.usuarioConversaSincronizado,
           ),
         );
   }
@@ -31,7 +31,7 @@ class UsuarioConversaDao {
           UsuarioConversaTabelaCompanion.insert(
             idUsuario: usuarioConversa.idUsuario,
             idConversa: usuarioConversa.idConversa,
-            sincronizado: usuarioConversa.sincronizado,
+            sincronizado: usuarioConversa.usuarioConversaSincronizado,
           ),
         );
   }
@@ -57,7 +57,7 @@ class UsuarioConversaDao {
           return UsuarioConversaTabelaCompanion.insert(
             idUsuario: usuarioConversa.idUsuario,
             idConversa: usuarioConversa.idConversa,
-            sincronizado: usuarioConversa.sincronizado,
+            sincronizado: usuarioConversa.usuarioConversaSincronizado,
           );
         }).toList(),
       );
@@ -73,7 +73,7 @@ class UsuarioConversaDao {
       return UsuarioConversa(
         idUsuario: resultado.idUsuario,
         idConversa: resultado.idConversa,
-        sincronizado: resultado.sincronizado,
+        usuarioConversaSincronizado: resultado.sincronizado,
       );
     }).toList();
   }
@@ -123,7 +123,7 @@ class UsuarioConversaDao {
     return Conversa(
       idConversa: dados.idConversa,
       isGrupo: dados.isGrupo,
-      sincronizado: dados.sincronizado,
+      conversaSincronizado: dados.sincronizado,
     );
   }
 }

@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:ola_messenger/model/conversa.dart';
 import 'package:ola_messenger/model/mensagem.dart';
 import 'package:ola_messenger/model/status_mensagem.dart';
@@ -65,8 +64,8 @@ class _ConversaScreenState extends State<ConversaScreen> {
 
         print('resultado idConversa: $idConversa');
 
-        streamMensagensNuvem = storage.abrirStreamMensagensPorListaIdConversa(
-          [idConversa!],
+        streamMensagensNuvem = storage.abrirStreamMensagensIdUsuario(
+          storage.pegarUsuario()!.uid
         );
 
         subscriptionMensagensNuvem = streamMensagensNuvem!.listen((
@@ -166,10 +165,12 @@ class _ConversaScreenState extends State<ConversaScreen> {
       texto: mensagemController.text,
       idConversa: idConversa!,
       horarioEnvio: DateTime.now(),
-      sincronizado: false,
+      mensagemSincronizado: false,
       statusMensagem: StatusMensagem.pendente,
       idRemetente: storage.pegarUsuario()!.uid,
     );
+
+    // ENVIO MENSAGEM PARA O LOCAL
 
     try {
       enviandoMensagemLocal = true;
@@ -190,20 +191,22 @@ class _ConversaScreenState extends State<ConversaScreen> {
       enviandoMensagemLocal = false;
     }
 
-    try {
-      mensagem.sincronizado = true;
+    //ENVIO MENSAGEM PARA A NUVEM
 
-      await storage.adicionarMensagemNuvem(mensagem);
+    try {
+      mensagem.mensagemSincronizado = true;
+
+      await storage.adicionarMensagemNuvem(mensagem,
+        [storage.pegarUsuario()!.uid, widget.destinatario.idUsuario]
+      );
 
       await storage.adicionarConversaNuvem(
-        Conversa(isGrupo: false, idConversa: idConversa!, sincronizado: true),
+        Conversa(isGrupo: false, idConversa: idConversa!, conversaSincronizado: true,),        
       );
       await storage.adicionarUsuarioConversaNuvem(
-        UsuarioConversa(
-          idUsuario: storage.pegarUsuario()!.uid,
-          idConversa: idConversa!,
-          sincronizado: true,
-        ),
+        storage.pegarUsuario()!.uid,
+        widget.destinatario.idUsuario,
+        Conversa(isGrupo: false, idConversa: idConversa!, conversaSincronizado: true,),
       );
       await storage.adicionarStatusMensagemDestinatarioNuvem(
         StatusMensagemDestinatario(
@@ -211,14 +214,16 @@ class _ConversaScreenState extends State<ConversaScreen> {
           idDestinatario: widget.destinatario.idUsuario,
           horarioRecebimento: null,
           horarioLido: null,
-          sincronizado: true,
+          statusMensagemSincronizado: true,
         ),
+        storage.pegarUsuario()!.uid,
+        widget.destinatario.idUsuario,
       );
 
       mensagem.statusMensagem = StatusMensagem.enviada;
       await storage.adicionarOuAtualizarMensagemLocal(mensagem);
     } catch (e) {
-      mensagem.sincronizado = false;
+      mensagem.mensagemSincronizado = false;
       print('erro ao enviar mensagem para a nuvem: $e');
     }
   }
@@ -232,12 +237,12 @@ class _ConversaScreenState extends State<ConversaScreen> {
     final usuarioConversaRemetente = UsuarioConversa(
       idUsuario: user!.uid,
       idConversa: idConversa!,
-      sincronizado: false,
+      usuarioConversaSincronizado: false,
     );
     final usuarioConversaDestinatario = UsuarioConversa(
       idUsuario: widget.destinatario.idUsuario,
       idConversa: idConversa!,
-      sincronizado: false,
+      usuarioConversaSincronizado: false,
     );
     await storage.adicionarUsuarioConversaLocal(usuarioConversaRemetente);
     await storage.adicionarUsuarioConversaLocal(usuarioConversaDestinatario);
@@ -245,7 +250,7 @@ class _ConversaScreenState extends State<ConversaScreen> {
 
   Future<void> adicionarConversaLocal() async {
     await storage.adicionarConversaLocal(
-      Conversa(isGrupo: false, idConversa: idConversa!, sincronizado: false),
+      Conversa(isGrupo: false, idConversa: idConversa!, conversaSincronizado: false),
     );
   }
 

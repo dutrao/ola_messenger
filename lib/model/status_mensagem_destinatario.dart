@@ -5,14 +5,14 @@ class StatusMensagemDestinatario {
   String idMensagem;
   DateTime? horarioRecebimento;
   DateTime? horarioLido;
-  bool sincronizado;
+  bool statusMensagemSincronizado;
 
   StatusMensagemDestinatario({
     required this.idDestinatario,
     required this.idMensagem,
     required this.horarioRecebimento,
     required this.horarioLido,
-    required this.sincronizado,
+    required this.statusMensagemSincronizado,
   });
 
   factory StatusMensagemDestinatario.fromMap(Map<String, dynamic> map) {
@@ -25,7 +25,7 @@ class StatusMensagemDestinatario {
       horarioLido: map['horarioLido'] != null
           ? (map['horarioLido'] as Timestamp).toDate()
           : null,
-      sincronizado: map['sincronizado'] as bool,
+      statusMensagemSincronizado: map['statusMensagemSincronizado'] as bool,
     );
   }
 
@@ -35,7 +35,7 @@ class StatusMensagemDestinatario {
       'idMensagem': idMensagem,
       'horarioRecebimento': horarioRecebimento,
       'horarioLido': horarioLido,
-      'sincronizado': sincronizado,
+      'statusMensagemSincronizado': statusMensagemSincronizado,
     };
   }
 }

@@ -1,19 +1,19 @@
 class UsuarioConversa {
   String idUsuario;
   String idConversa;
-  bool sincronizado;
+  bool usuarioConversaSincronizado;
 
   UsuarioConversa({
     required this.idUsuario,
     required this.idConversa,
-    required this.sincronizado,
+    required this.usuarioConversaSincronizado,
   });
 
   factory UsuarioConversa.fromMap(Map<String, dynamic> map) {
     return UsuarioConversa(
       idUsuario: map['idUsuario'] as String,
       idConversa: map['idConversa'] as String,
-      sincronizado: map['sincronizado'] as bool,
+      usuarioConversaSincronizado: map['usuarioConversaSincronizado'] as bool,
     );
   }
 
@@ -21,7 +21,7 @@ class UsuarioConversa {
     return {
       'idUsuario': idUsuario,
       'idConversa': idConversa,
-      'sincronizado': sincronizado,
+      'usuarioConversaSincronizado': usuarioConversaSincronizado,
     };
   }
 }
