@@ -63,43 +63,7 @@ class _ConversaScreenState extends State<ConversaScreen> {
         }
 
         print('resultado idConversa: $idConversa');
-
-        streamMensagensNuvem = storage.abrirStreamMensagensIdUsuario(
-          storage.pegarUsuario()!.uid,
-        );
-
-        subscriptionMensagensNuvem = streamMensagensNuvem!.listen((
-          event,
-        ) async {
-          final documentos = event.docChanges;
-          for (final documento in documentos) {
-            final dado = documento.doc.data();
-            switch (documento.type) {
-              case DocumentChangeType.added:
-                if (dado == null || dado['idRemetente'] == idRemetente) {
-                  continue;
-                }
-                await storage.adicionarOuAtualizarMensagemLocal(
-                  Mensagem.fromMap(dado),
-                );
-                break;
-              case DocumentChangeType.modified:
-                if (dado == null || dado['idRemetente'] == idRemetente) {
-                  continue;
-                }
-                await storage.adicionarOuAtualizarMensagemLocal(
-                  Mensagem.fromMap(dado),
-                );
-                break;
-              case DocumentChangeType.removed:
-                if (dado == null || dado['idRemetente'] == idRemetente) {
-                  continue;
-                }
-                await storage.removerMensagemLocal(Mensagem.fromMap(dado));
-                break;
-            }
-          }
-        });
+        
         streamMensagensLocal = storage.abrirStreamMensagensLocal(idConversa!);
 
         subscriptionMensagensLocal = streamMensagensLocal!.listen((mensagens) {
