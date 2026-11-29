@@ -88,9 +88,16 @@ class _MainScreenState extends State<MainScreen> {
                     .map((e) => StatusMensagemDestinatario.fromMap(e.data()))
                     .toList();
 
-            storage.adicionarListaStatusMensagemDestinatarioLocal(
-              listaStatusMensagemDestinatario,
-            );
+            try {
+              storage.adicionarListaStatusMensagemDestinatarioLocal(
+                listaStatusMensagemDestinatario,
+              );
+              for(final statusMensagemDestinatario in listaStatusMensagemDestinatario){
+                storage.atualizarStatusMensagemDestinatarioNuvemHorarioEntregue(mensagem, statusMensagemDestinatario)
+              }
+            } on Exception {
+              
+            }
           });
       print("numero usuarios local: ${storage.listaTodosUsuarios.length}");
     });

@@ -156,6 +156,14 @@ class Repository {
     await mensagemDao.adicionarListaMensagensLocal(listaMensagens);
   }
 
+   Future<void> atualizarMensagemNuvemLida(Mensagem mensagem)async{
+    await firestoreService.atualizarMensagemNuvemParaLido(mensagem,);   
+  }
+
+  Future<void> atualizarMensagemNuvemEntregue(Mensagem mensagem)async{
+    await firestoreService.atualizarMensagemNuvemParaEntregue(mensagem);
+  }
+
   Future<void> removerMensagemLocal(Mensagem mensagem) async {
     await mensagemDao.removerMensagemLocal(mensagem);
   }
@@ -251,6 +259,18 @@ class Repository {
     mensagemDestinatarioDao.adicionarOuAtualizarStatusMensagemDestinatarioLocal(
       mensagemDestinatario,
     );
+  }
+
+ 
+
+  Future<void> atualizarStatusMensagemDestinatarioNuvemHorarioLido(Mensagem mensagem,StatusMensagemDestinatario statusMensagemDestinatario)async{
+        await firestoreService.atualizarStatusMensagemDestinatarioNuvemHorarioLido(statusMensagemDestinatario, mensagem);
+  }
+
+  
+
+  Future<void> atualizarStatusMensagemDestinatarioNuvemHorarioEntregue(Mensagem mensagem,StatusMensagemDestinatario statusMensagemDestinatario)async{
+    await firestoreService.atualizarStatusMensagemDestinatarioNuvemHorarioRecebido(statusMensagemDestinatario, mensagem);
   }
 
   Future<void> removerStatusMensagemDestinatarioLocal(
