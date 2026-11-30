@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:ola_messenger/database/database.dart';
+import 'package:ola_messenger/model/enum_status_mensagem_destinatario.dart';
 import 'package:ola_messenger/model/status_mensagem_destinatario.dart';
 
 class StatusMensagemDestinatarioDao {
@@ -16,11 +17,13 @@ class StatusMensagemDestinatarioDao {
             idDestinatario: mensagemDestinatario.idDestinatario,
             idMensagem: mensagemDestinatario.idMensagem,
             sincronizado: mensagemDestinatario.statusMensagemSincronizado,
+             statusMensagemDestinatario:
+                mensagemDestinatario.statusMensagemDestinatario.name,
           ),
         );
   }
 
-   Future<void> adicionarOuAtualizarStatusMensagemDestinatarioLocal(
+  Future<void> adicionarOuAtualizarStatusMensagemDestinatarioLocal(
     StatusMensagemDestinatario mensagemDestinatario,
   ) async {
     await database
@@ -30,20 +33,21 @@ class StatusMensagemDestinatarioDao {
             idDestinatario: mensagemDestinatario.idDestinatario,
             idMensagem: mensagemDestinatario.idMensagem,
             sincronizado: mensagemDestinatario.statusMensagemSincronizado,
+             statusMensagemDestinatario:
+                mensagemDestinatario.statusMensagemDestinatario.name,
           ),
         );
   }
 
-    Future<void> removerStatusMensagemDestinatarioLocal(
+  Future<void> removerStatusMensagemDestinatarioLocal(
     StatusMensagemDestinatario mensagemDestinatario,
   ) async {
-    await (database.delete(
-      database.statusMensagemDestinatarioTabela,
-      
-    )..where((tbl) =>
-            tbl.idDestinatario.equals(mensagemDestinatario.idDestinatario) &
-            tbl.idMensagem.equals(mensagemDestinatario.idMensagem))).go()
-        ;
+    await (database.delete(database.statusMensagemDestinatarioTabela)..where(
+          (tbl) =>
+              tbl.idDestinatario.equals(mensagemDestinatario.idDestinatario) &
+              tbl.idMensagem.equals(mensagemDestinatario.idMensagem),
+        ))
+        .go();
   }
 
   Future<void> adicionarListaStatusMensagemDestinaraioLocal(
@@ -57,6 +61,8 @@ class StatusMensagemDestinatarioDao {
             idDestinatario: mensagemDestinatario.idDestinatario,
             idMensagem: mensagemDestinatario.idMensagem,
             sincronizado: mensagemDestinatario.statusMensagemSincronizado,
+            statusMensagemDestinatario:
+                mensagemDestinatario.statusMensagemDestinatario.name,
           );
         }).toList(),
       );
@@ -77,22 +83,26 @@ class StatusMensagemDestinatarioDao {
           horarioRecebimento: resultado.horarioRecebimento,
           horarioLido: resultado.horarioLido,
           statusMensagemSincronizado: resultado.sincronizado,
+          statusMensagemDestinatario: EnumStatusMensagemDestinatario.values
+              .byName(resultado.statusMensagemDestinatario),
         ),
       );
     }
     return listaMensagemDestinatario;
   }
 
-  Future<StatusMensagemDestinatario> buscarMensagemDestinatarioLocalPorIdsComposto(
+  Future<StatusMensagemDestinatario>
+  buscarMensagemDestinatarioLocalPorIdsComposto(
     String idMensagem,
     String idDestinatario,
   ) async {
     final resultado =
-        await (database.select(database.statusMensagemDestinatarioTabela)..where(
-              (tbl) =>
-                  tbl.idMensagem.equals(idMensagem) &
-                  tbl.idDestinatario.equals(idDestinatario),
-            ))
+        await (database.select(database.statusMensagemDestinatarioTabela)
+              ..where(
+                (tbl) =>
+                    tbl.idMensagem.equals(idMensagem) &
+                    tbl.idDestinatario.equals(idDestinatario),
+              ))
             .getSingle();
 
     return StatusMensagemDestinatario(
@@ -101,6 +111,8 @@ class StatusMensagemDestinatarioDao {
       horarioRecebimento: resultado.horarioRecebimento,
       horarioLido: resultado.horarioLido,
       statusMensagemSincronizado: resultado.sincronizado,
+      statusMensagemDestinatario: EnumStatusMensagemDestinatario.values
+              .byName(resultado.statusMensagemDestinatario),
     );
   }
 }

@@ -1,10 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:ola_messenger/model/enum_status_mensagem_destinatario.dart';
 
 class StatusMensagemDestinatario {
   String idDestinatario;
   String idMensagem;
   DateTime? horarioRecebimento;
   DateTime? horarioLido;
+  EnumStatusMensagemDestinatario statusMensagemDestinatario;
   bool statusMensagemSincronizado;
 
   StatusMensagemDestinatario({
@@ -12,6 +14,7 @@ class StatusMensagemDestinatario {
     required this.idMensagem,
     required this.horarioRecebimento,
     required this.horarioLido,
+    required this.statusMensagemDestinatario,
     required this.statusMensagemSincronizado,
   });
 
@@ -26,6 +29,7 @@ class StatusMensagemDestinatario {
           ? (map['horarioLido'] as Timestamp).toDate()
           : null,
       statusMensagemSincronizado: map['statusMensagemSincronizado'] as bool,
+      statusMensagemDestinatario: EnumStatusMensagemDestinatario.values.byName(map['statusMensagemDestinatario'] as String),
     );
   }
 
@@ -36,6 +40,7 @@ class StatusMensagemDestinatario {
       'horarioRecebimento': horarioRecebimento,
       'horarioLido': horarioLido,
       'statusMensagemSincronizado': statusMensagemSincronizado,
+      'statusMensagemDestinatario': statusMensagemDestinatario.name
     };
   }
 }

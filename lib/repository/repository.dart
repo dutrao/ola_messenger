@@ -164,6 +164,14 @@ class Repository {
     await firestoreService.atualizarMensagemNuvemParaEntregue(mensagem);
   }
 
+  Future<void> atualizarListaMensagemNuvemParaEntregue(List<Mensagem> listaMensagens) async {
+    await firestoreService.atualizarListaMensagemNuvemParaEntregue(listaMensagens);
+  }
+
+  Future<void> atualizarListaMensagemNuvemParaLido(List<Mensagem> listaMensagens) async {
+    await firestoreService.atualizarListaMensagemNuvemParaLido(listaMensagens);
+  }  
+
   Future<void> removerMensagemLocal(Mensagem mensagem) async {
     await mensagemDao.removerMensagemLocal(mensagem);
   }
@@ -183,7 +191,12 @@ class Repository {
   }
 
   Stream<List<Mensagem>> abrirStreamMensagensLocal(String idConversa) {
-    return mensagemDao.abrirStreamMensagensLocal(idConversa);
+    return mensagemDao.abrirStreamUltimas100MensagensPorIdConversaLocal(idConversa);
+  }
+  
+
+  Stream<List<Mensagem>> abrirStreamMensagensTodasConversasLocal() {
+    return mensagemDao.abrirStreamMensagensTodasConversasLocal();
   }
 
   Future<void> adicionarOuAtualizarMensagemLocal(Mensagem mensagem) async {

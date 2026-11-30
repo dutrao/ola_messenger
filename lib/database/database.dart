@@ -27,9 +27,17 @@ class MensagemTabela extends Table {
   TextColumn get idMensagem => text()();
   TextColumn get idRemetente => text().references(UsuarioTabela, #idUsuario)();
   TextColumn get idConversa => text().references(ConversaTabela, #idConversa)();
-  TextColumn get texto => text()();
+  TextColumn get texto => text()(); 
+  BoolColumn get sincronizado => boolean()();
+
+  @override
+  Set<Column> get primaryKey => {idMensagem};
+}
+
+class StatusMensagemRemetenteTabela extends Table { 
+  TextColumn get idMensagem => text().references(MensagemTabela, #idMensagem)();
   DateTimeColumn get horarioEnvio => dateTime()();
-  TextColumn get statusMensagem => text()();
+  TextColumn get status => text()(); 
   BoolColumn get sincronizado => boolean()();
 
   @override
@@ -41,6 +49,7 @@ class StatusMensagemDestinatarioTabela extends Table {
   TextColumn get idMensagem => text().references(MensagemTabela, #idMensagem)();
   DateTimeColumn get horarioRecebimento => dateTime().nullable()();
   DateTimeColumn get horarioLido => dateTime().nullable()();
+  TextColumn get statusMensagemDestinatario => text()();
   BoolColumn get sincronizado => boolean()();
 
   @override
@@ -62,6 +71,7 @@ class ConversaTabela extends Table {
     UsuarioConversaTabela,
     ConversaTabela,
     MensagemTabela,
+    StatusMensagemRemetenteTabela,
     StatusMensagemDestinatarioTabela,
   ],
 )

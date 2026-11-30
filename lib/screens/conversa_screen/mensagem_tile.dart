@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:ola_messenger/model/enum_status_mensagem_remetente.dart';
 import 'package:ola_messenger/model/mensagem.dart';
-import 'package:ola_messenger/model/status_mensagem.dart';
+import 'package:ola_messenger/model/enum_status_mensagem_destinatario.dart';
+import 'package:ola_messenger/model/status_mensagem_remetente.dart';
 import 'package:ola_messenger/storage/storage.dart';
 import 'package:provider/provider.dart';
 
 class MensagemTile extends StatefulWidget {
   final Mensagem mensagem;
+  StatusMensagemRemetente statusMensagemRemetente;
 
-  const MensagemTile({super.key, required this.mensagem});
+  MensagemTile({super.key, required this.mensagem, required this.statusMensagemRemetente});
 
   @override
   State<MensagemTile> createState() => _MensagemTileState();
@@ -31,21 +34,17 @@ class _MensagemTileState extends State<MensagemTile> {
   }
 
   String get horarioEnvio {
-    final horario = widget.mensagem.horarioEnvio;
+    final horario = widget.statusMensagemRemetente.horarioEnvio;
 
     return '${horario.hour.toString().padLeft(2, '0')}:${horario.minute.toString().padLeft(2, '0')}';
   }
 
   Icon iconStatus() {
-    switch (widget.mensagem.statusMensagem) {
-      case StatusMensagem.pendente:
+    switch (widget.statusMensagemRemetente.status) {
+      case EnumStatusMensagemRemetente.pentende:
         return Icon(Icons.timer, color: Colors.grey);
-      case StatusMensagem.enviada:
-        return Icon(Icons.check, color: Colors.grey);
-      case StatusMensagem.entregue:
-        return Icon(Icons.done_all, color: Colors.grey);
-      case StatusMensagem.lida:
-        return Icon(Icons.done_all, color: Colors.green);
+      case EnumStatusMensagemRemetente.enviado:
+        return Icon(Icons.check, color: Colors.grey);   
     }
   }
 }

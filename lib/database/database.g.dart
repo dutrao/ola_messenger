@@ -972,28 +972,6 @@ class $MensagemTabelaTable extends MensagemTabela
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _horarioEnvioMeta = const VerificationMeta(
-    'horarioEnvio',
-  );
-  @override
-  late final GeneratedColumn<DateTime> horarioEnvio = GeneratedColumn<DateTime>(
-    'horario_envio',
-    aliasedName,
-    false,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _statusMensagemMeta = const VerificationMeta(
-    'statusMensagem',
-  );
-  @override
-  late final GeneratedColumn<String> statusMensagem = GeneratedColumn<String>(
-    'status_mensagem',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
   static const VerificationMeta _sincronizadoMeta = const VerificationMeta(
     'sincronizado',
   );
@@ -1014,8 +992,6 @@ class $MensagemTabelaTable extends MensagemTabela
     idRemetente,
     idConversa,
     texto,
-    horarioEnvio,
-    statusMensagem,
     sincronizado,
   ];
   @override
@@ -1065,28 +1041,6 @@ class $MensagemTabelaTable extends MensagemTabela
     } else if (isInserting) {
       context.missing(_textoMeta);
     }
-    if (data.containsKey('horario_envio')) {
-      context.handle(
-        _horarioEnvioMeta,
-        horarioEnvio.isAcceptableOrUnknown(
-          data['horario_envio']!,
-          _horarioEnvioMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_horarioEnvioMeta);
-    }
-    if (data.containsKey('status_mensagem')) {
-      context.handle(
-        _statusMensagemMeta,
-        statusMensagem.isAcceptableOrUnknown(
-          data['status_mensagem']!,
-          _statusMensagemMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_statusMensagemMeta);
-    }
     if (data.containsKey('sincronizado')) {
       context.handle(
         _sincronizadoMeta,
@@ -1123,14 +1077,6 @@ class $MensagemTabelaTable extends MensagemTabela
         DriftSqlType.string,
         data['${effectivePrefix}texto'],
       )!,
-      horarioEnvio: attachedDatabase.typeMapping.read(
-        DriftSqlType.dateTime,
-        data['${effectivePrefix}horario_envio'],
-      )!,
-      statusMensagem: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status_mensagem'],
-      )!,
       sincronizado: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}sincronizado'],
@@ -1150,16 +1096,12 @@ class MensagemTabelaData extends DataClass
   final String idRemetente;
   final String idConversa;
   final String texto;
-  final DateTime horarioEnvio;
-  final String statusMensagem;
   final bool sincronizado;
   const MensagemTabelaData({
     required this.idMensagem,
     required this.idRemetente,
     required this.idConversa,
     required this.texto,
-    required this.horarioEnvio,
-    required this.statusMensagem,
     required this.sincronizado,
   });
   @override
@@ -1169,8 +1111,6 @@ class MensagemTabelaData extends DataClass
     map['id_remetente'] = Variable<String>(idRemetente);
     map['id_conversa'] = Variable<String>(idConversa);
     map['texto'] = Variable<String>(texto);
-    map['horario_envio'] = Variable<DateTime>(horarioEnvio);
-    map['status_mensagem'] = Variable<String>(statusMensagem);
     map['sincronizado'] = Variable<bool>(sincronizado);
     return map;
   }
@@ -1181,8 +1121,6 @@ class MensagemTabelaData extends DataClass
       idRemetente: Value(idRemetente),
       idConversa: Value(idConversa),
       texto: Value(texto),
-      horarioEnvio: Value(horarioEnvio),
-      statusMensagem: Value(statusMensagem),
       sincronizado: Value(sincronizado),
     );
   }
@@ -1197,8 +1135,6 @@ class MensagemTabelaData extends DataClass
       idRemetente: serializer.fromJson<String>(json['idRemetente']),
       idConversa: serializer.fromJson<String>(json['idConversa']),
       texto: serializer.fromJson<String>(json['texto']),
-      horarioEnvio: serializer.fromJson<DateTime>(json['horarioEnvio']),
-      statusMensagem: serializer.fromJson<String>(json['statusMensagem']),
       sincronizado: serializer.fromJson<bool>(json['sincronizado']),
     );
   }
@@ -1210,8 +1146,6 @@ class MensagemTabelaData extends DataClass
       'idRemetente': serializer.toJson<String>(idRemetente),
       'idConversa': serializer.toJson<String>(idConversa),
       'texto': serializer.toJson<String>(texto),
-      'horarioEnvio': serializer.toJson<DateTime>(horarioEnvio),
-      'statusMensagem': serializer.toJson<String>(statusMensagem),
       'sincronizado': serializer.toJson<bool>(sincronizado),
     };
   }
@@ -1221,16 +1155,12 @@ class MensagemTabelaData extends DataClass
     String? idRemetente,
     String? idConversa,
     String? texto,
-    DateTime? horarioEnvio,
-    String? statusMensagem,
     bool? sincronizado,
   }) => MensagemTabelaData(
     idMensagem: idMensagem ?? this.idMensagem,
     idRemetente: idRemetente ?? this.idRemetente,
     idConversa: idConversa ?? this.idConversa,
     texto: texto ?? this.texto,
-    horarioEnvio: horarioEnvio ?? this.horarioEnvio,
-    statusMensagem: statusMensagem ?? this.statusMensagem,
     sincronizado: sincronizado ?? this.sincronizado,
   );
   MensagemTabelaData copyWithCompanion(MensagemTabelaCompanion data) {
@@ -1245,12 +1175,6 @@ class MensagemTabelaData extends DataClass
           ? data.idConversa.value
           : this.idConversa,
       texto: data.texto.present ? data.texto.value : this.texto,
-      horarioEnvio: data.horarioEnvio.present
-          ? data.horarioEnvio.value
-          : this.horarioEnvio,
-      statusMensagem: data.statusMensagem.present
-          ? data.statusMensagem.value
-          : this.statusMensagem,
       sincronizado: data.sincronizado.present
           ? data.sincronizado.value
           : this.sincronizado,
@@ -1264,23 +1188,14 @@ class MensagemTabelaData extends DataClass
           ..write('idRemetente: $idRemetente, ')
           ..write('idConversa: $idConversa, ')
           ..write('texto: $texto, ')
-          ..write('horarioEnvio: $horarioEnvio, ')
-          ..write('statusMensagem: $statusMensagem, ')
           ..write('sincronizado: $sincronizado')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(
-    idMensagem,
-    idRemetente,
-    idConversa,
-    texto,
-    horarioEnvio,
-    statusMensagem,
-    sincronizado,
-  );
+  int get hashCode =>
+      Object.hash(idMensagem, idRemetente, idConversa, texto, sincronizado);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1289,8 +1204,6 @@ class MensagemTabelaData extends DataClass
           other.idRemetente == this.idRemetente &&
           other.idConversa == this.idConversa &&
           other.texto == this.texto &&
-          other.horarioEnvio == this.horarioEnvio &&
-          other.statusMensagem == this.statusMensagem &&
           other.sincronizado == this.sincronizado);
 }
 
@@ -1299,8 +1212,6 @@ class MensagemTabelaCompanion extends UpdateCompanion<MensagemTabelaData> {
   final Value<String> idRemetente;
   final Value<String> idConversa;
   final Value<String> texto;
-  final Value<DateTime> horarioEnvio;
-  final Value<String> statusMensagem;
   final Value<bool> sincronizado;
   final Value<int> rowid;
   const MensagemTabelaCompanion({
@@ -1308,8 +1219,6 @@ class MensagemTabelaCompanion extends UpdateCompanion<MensagemTabelaData> {
     this.idRemetente = const Value.absent(),
     this.idConversa = const Value.absent(),
     this.texto = const Value.absent(),
-    this.horarioEnvio = const Value.absent(),
-    this.statusMensagem = const Value.absent(),
     this.sincronizado = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1318,24 +1227,18 @@ class MensagemTabelaCompanion extends UpdateCompanion<MensagemTabelaData> {
     required String idRemetente,
     required String idConversa,
     required String texto,
-    required DateTime horarioEnvio,
-    required String statusMensagem,
     required bool sincronizado,
     this.rowid = const Value.absent(),
   }) : idMensagem = Value(idMensagem),
        idRemetente = Value(idRemetente),
        idConversa = Value(idConversa),
        texto = Value(texto),
-       horarioEnvio = Value(horarioEnvio),
-       statusMensagem = Value(statusMensagem),
        sincronizado = Value(sincronizado);
   static Insertable<MensagemTabelaData> custom({
     Expression<String>? idMensagem,
     Expression<String>? idRemetente,
     Expression<String>? idConversa,
     Expression<String>? texto,
-    Expression<DateTime>? horarioEnvio,
-    Expression<String>? statusMensagem,
     Expression<bool>? sincronizado,
     Expression<int>? rowid,
   }) {
@@ -1344,8 +1247,6 @@ class MensagemTabelaCompanion extends UpdateCompanion<MensagemTabelaData> {
       if (idRemetente != null) 'id_remetente': idRemetente,
       if (idConversa != null) 'id_conversa': idConversa,
       if (texto != null) 'texto': texto,
-      if (horarioEnvio != null) 'horario_envio': horarioEnvio,
-      if (statusMensagem != null) 'status_mensagem': statusMensagem,
       if (sincronizado != null) 'sincronizado': sincronizado,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1356,8 +1257,6 @@ class MensagemTabelaCompanion extends UpdateCompanion<MensagemTabelaData> {
     Value<String>? idRemetente,
     Value<String>? idConversa,
     Value<String>? texto,
-    Value<DateTime>? horarioEnvio,
-    Value<String>? statusMensagem,
     Value<bool>? sincronizado,
     Value<int>? rowid,
   }) {
@@ -1366,8 +1265,6 @@ class MensagemTabelaCompanion extends UpdateCompanion<MensagemTabelaData> {
       idRemetente: idRemetente ?? this.idRemetente,
       idConversa: idConversa ?? this.idConversa,
       texto: texto ?? this.texto,
-      horarioEnvio: horarioEnvio ?? this.horarioEnvio,
-      statusMensagem: statusMensagem ?? this.statusMensagem,
       sincronizado: sincronizado ?? this.sincronizado,
       rowid: rowid ?? this.rowid,
     );
@@ -1388,12 +1285,6 @@ class MensagemTabelaCompanion extends UpdateCompanion<MensagemTabelaData> {
     if (texto.present) {
       map['texto'] = Variable<String>(texto.value);
     }
-    if (horarioEnvio.present) {
-      map['horario_envio'] = Variable<DateTime>(horarioEnvio.value);
-    }
-    if (statusMensagem.present) {
-      map['status_mensagem'] = Variable<String>(statusMensagem.value);
-    }
     if (sincronizado.present) {
       map['sincronizado'] = Variable<bool>(sincronizado.value);
     }
@@ -1410,8 +1301,354 @@ class MensagemTabelaCompanion extends UpdateCompanion<MensagemTabelaData> {
           ..write('idRemetente: $idRemetente, ')
           ..write('idConversa: $idConversa, ')
           ..write('texto: $texto, ')
+          ..write('sincronizado: $sincronizado, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StatusMensagemRemetenteTabelaTable extends StatusMensagemRemetenteTabela
+    with
+        TableInfo<
+          $StatusMensagemRemetenteTabelaTable,
+          StatusMensagemRemetenteTabelaData
+        > {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StatusMensagemRemetenteTabelaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMensagemMeta = const VerificationMeta(
+    'idMensagem',
+  );
+  @override
+  late final GeneratedColumn<String> idMensagem = GeneratedColumn<String>(
+    'id_mensagem',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES mensagem_tabela (id_mensagem)',
+    ),
+  );
+  static const VerificationMeta _horarioEnvioMeta = const VerificationMeta(
+    'horarioEnvio',
+  );
+  @override
+  late final GeneratedColumn<DateTime> horarioEnvio = GeneratedColumn<DateTime>(
+    'horario_envio',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sincronizadoMeta = const VerificationMeta(
+    'sincronizado',
+  );
+  @override
+  late final GeneratedColumn<bool> sincronizado = GeneratedColumn<bool>(
+    'sincronizado',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("sincronizado" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    idMensagem,
+    horarioEnvio,
+    status,
+    sincronizado,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'status_mensagem_remetente_tabela';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StatusMensagemRemetenteTabelaData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id_mensagem')) {
+      context.handle(
+        _idMensagemMeta,
+        idMensagem.isAcceptableOrUnknown(data['id_mensagem']!, _idMensagemMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_idMensagemMeta);
+    }
+    if (data.containsKey('horario_envio')) {
+      context.handle(
+        _horarioEnvioMeta,
+        horarioEnvio.isAcceptableOrUnknown(
+          data['horario_envio']!,
+          _horarioEnvioMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_horarioEnvioMeta);
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('sincronizado')) {
+      context.handle(
+        _sincronizadoMeta,
+        sincronizado.isAcceptableOrUnknown(
+          data['sincronizado']!,
+          _sincronizadoMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sincronizadoMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {idMensagem};
+  @override
+  StatusMensagemRemetenteTabelaData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StatusMensagemRemetenteTabelaData(
+      idMensagem: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id_mensagem'],
+      )!,
+      horarioEnvio: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}horario_envio'],
+      )!,
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      sincronizado: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}sincronizado'],
+      )!,
+    );
+  }
+
+  @override
+  $StatusMensagemRemetenteTabelaTable createAlias(String alias) {
+    return $StatusMensagemRemetenteTabelaTable(attachedDatabase, alias);
+  }
+}
+
+class StatusMensagemRemetenteTabelaData extends DataClass
+    implements Insertable<StatusMensagemRemetenteTabelaData> {
+  final String idMensagem;
+  final DateTime horarioEnvio;
+  final String status;
+  final bool sincronizado;
+  const StatusMensagemRemetenteTabelaData({
+    required this.idMensagem,
+    required this.horarioEnvio,
+    required this.status,
+    required this.sincronizado,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id_mensagem'] = Variable<String>(idMensagem);
+    map['horario_envio'] = Variable<DateTime>(horarioEnvio);
+    map['status'] = Variable<String>(status);
+    map['sincronizado'] = Variable<bool>(sincronizado);
+    return map;
+  }
+
+  StatusMensagemRemetenteTabelaCompanion toCompanion(bool nullToAbsent) {
+    return StatusMensagemRemetenteTabelaCompanion(
+      idMensagem: Value(idMensagem),
+      horarioEnvio: Value(horarioEnvio),
+      status: Value(status),
+      sincronizado: Value(sincronizado),
+    );
+  }
+
+  factory StatusMensagemRemetenteTabelaData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StatusMensagemRemetenteTabelaData(
+      idMensagem: serializer.fromJson<String>(json['idMensagem']),
+      horarioEnvio: serializer.fromJson<DateTime>(json['horarioEnvio']),
+      status: serializer.fromJson<String>(json['status']),
+      sincronizado: serializer.fromJson<bool>(json['sincronizado']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'idMensagem': serializer.toJson<String>(idMensagem),
+      'horarioEnvio': serializer.toJson<DateTime>(horarioEnvio),
+      'status': serializer.toJson<String>(status),
+      'sincronizado': serializer.toJson<bool>(sincronizado),
+    };
+  }
+
+  StatusMensagemRemetenteTabelaData copyWith({
+    String? idMensagem,
+    DateTime? horarioEnvio,
+    String? status,
+    bool? sincronizado,
+  }) => StatusMensagemRemetenteTabelaData(
+    idMensagem: idMensagem ?? this.idMensagem,
+    horarioEnvio: horarioEnvio ?? this.horarioEnvio,
+    status: status ?? this.status,
+    sincronizado: sincronizado ?? this.sincronizado,
+  );
+  StatusMensagemRemetenteTabelaData copyWithCompanion(
+    StatusMensagemRemetenteTabelaCompanion data,
+  ) {
+    return StatusMensagemRemetenteTabelaData(
+      idMensagem: data.idMensagem.present
+          ? data.idMensagem.value
+          : this.idMensagem,
+      horarioEnvio: data.horarioEnvio.present
+          ? data.horarioEnvio.value
+          : this.horarioEnvio,
+      status: data.status.present ? data.status.value : this.status,
+      sincronizado: data.sincronizado.present
+          ? data.sincronizado.value
+          : this.sincronizado,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StatusMensagemRemetenteTabelaData(')
+          ..write('idMensagem: $idMensagem, ')
           ..write('horarioEnvio: $horarioEnvio, ')
-          ..write('statusMensagem: $statusMensagem, ')
+          ..write('status: $status, ')
+          ..write('sincronizado: $sincronizado')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(idMensagem, horarioEnvio, status, sincronizado);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StatusMensagemRemetenteTabelaData &&
+          other.idMensagem == this.idMensagem &&
+          other.horarioEnvio == this.horarioEnvio &&
+          other.status == this.status &&
+          other.sincronizado == this.sincronizado);
+}
+
+class StatusMensagemRemetenteTabelaCompanion
+    extends UpdateCompanion<StatusMensagemRemetenteTabelaData> {
+  final Value<String> idMensagem;
+  final Value<DateTime> horarioEnvio;
+  final Value<String> status;
+  final Value<bool> sincronizado;
+  final Value<int> rowid;
+  const StatusMensagemRemetenteTabelaCompanion({
+    this.idMensagem = const Value.absent(),
+    this.horarioEnvio = const Value.absent(),
+    this.status = const Value.absent(),
+    this.sincronizado = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StatusMensagemRemetenteTabelaCompanion.insert({
+    required String idMensagem,
+    required DateTime horarioEnvio,
+    required String status,
+    required bool sincronizado,
+    this.rowid = const Value.absent(),
+  }) : idMensagem = Value(idMensagem),
+       horarioEnvio = Value(horarioEnvio),
+       status = Value(status),
+       sincronizado = Value(sincronizado);
+  static Insertable<StatusMensagemRemetenteTabelaData> custom({
+    Expression<String>? idMensagem,
+    Expression<DateTime>? horarioEnvio,
+    Expression<String>? status,
+    Expression<bool>? sincronizado,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (idMensagem != null) 'id_mensagem': idMensagem,
+      if (horarioEnvio != null) 'horario_envio': horarioEnvio,
+      if (status != null) 'status': status,
+      if (sincronizado != null) 'sincronizado': sincronizado,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StatusMensagemRemetenteTabelaCompanion copyWith({
+    Value<String>? idMensagem,
+    Value<DateTime>? horarioEnvio,
+    Value<String>? status,
+    Value<bool>? sincronizado,
+    Value<int>? rowid,
+  }) {
+    return StatusMensagemRemetenteTabelaCompanion(
+      idMensagem: idMensagem ?? this.idMensagem,
+      horarioEnvio: horarioEnvio ?? this.horarioEnvio,
+      status: status ?? this.status,
+      sincronizado: sincronizado ?? this.sincronizado,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (idMensagem.present) {
+      map['id_mensagem'] = Variable<String>(idMensagem.value);
+    }
+    if (horarioEnvio.present) {
+      map['horario_envio'] = Variable<DateTime>(horarioEnvio.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (sincronizado.present) {
+      map['sincronizado'] = Variable<bool>(sincronizado.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StatusMensagemRemetenteTabelaCompanion(')
+          ..write('idMensagem: $idMensagem, ')
+          ..write('horarioEnvio: $horarioEnvio, ')
+          ..write('status: $status, ')
           ..write('sincronizado: $sincronizado, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1480,6 +1717,17 @@ class $StatusMensagemDestinatarioTabelaTable
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _statusMensagemDestinatarioMeta =
+      const VerificationMeta('statusMensagemDestinatario');
+  @override
+  late final GeneratedColumn<String> statusMensagemDestinatario =
+      GeneratedColumn<String>(
+        'status_mensagem_destinatario',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
   static const VerificationMeta _sincronizadoMeta = const VerificationMeta(
     'sincronizado',
   );
@@ -1500,6 +1748,7 @@ class $StatusMensagemDestinatarioTabelaTable
     idMensagem,
     horarioRecebimento,
     horarioLido,
+    statusMensagemDestinatario,
     sincronizado,
   ];
   @override
@@ -1551,6 +1800,17 @@ class $StatusMensagemDestinatarioTabelaTable
         ),
       );
     }
+    if (data.containsKey('status_mensagem_destinatario')) {
+      context.handle(
+        _statusMensagemDestinatarioMeta,
+        statusMensagemDestinatario.isAcceptableOrUnknown(
+          data['status_mensagem_destinatario']!,
+          _statusMensagemDestinatarioMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_statusMensagemDestinatarioMeta);
+    }
     if (data.containsKey('sincronizado')) {
       context.handle(
         _sincronizadoMeta,
@@ -1590,6 +1850,10 @@ class $StatusMensagemDestinatarioTabelaTable
         DriftSqlType.dateTime,
         data['${effectivePrefix}horario_lido'],
       ),
+      statusMensagemDestinatario: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status_mensagem_destinatario'],
+      )!,
       sincronizado: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}sincronizado'],
@@ -1609,12 +1873,14 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
   final String idMensagem;
   final DateTime? horarioRecebimento;
   final DateTime? horarioLido;
+  final String statusMensagemDestinatario;
   final bool sincronizado;
   const StatusMensagemDestinatarioTabelaData({
     required this.idDestinatario,
     required this.idMensagem,
     this.horarioRecebimento,
     this.horarioLido,
+    required this.statusMensagemDestinatario,
     required this.sincronizado,
   });
   @override
@@ -1628,6 +1894,9 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
     if (!nullToAbsent || horarioLido != null) {
       map['horario_lido'] = Variable<DateTime>(horarioLido);
     }
+    map['status_mensagem_destinatario'] = Variable<String>(
+      statusMensagemDestinatario,
+    );
     map['sincronizado'] = Variable<bool>(sincronizado);
     return map;
   }
@@ -1642,6 +1911,7 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
       horarioLido: horarioLido == null && nullToAbsent
           ? const Value.absent()
           : Value(horarioLido),
+      statusMensagemDestinatario: Value(statusMensagemDestinatario),
       sincronizado: Value(sincronizado),
     );
   }
@@ -1658,6 +1928,9 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
         json['horarioRecebimento'],
       ),
       horarioLido: serializer.fromJson<DateTime?>(json['horarioLido']),
+      statusMensagemDestinatario: serializer.fromJson<String>(
+        json['statusMensagemDestinatario'],
+      ),
       sincronizado: serializer.fromJson<bool>(json['sincronizado']),
     );
   }
@@ -1669,6 +1942,9 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
       'idMensagem': serializer.toJson<String>(idMensagem),
       'horarioRecebimento': serializer.toJson<DateTime?>(horarioRecebimento),
       'horarioLido': serializer.toJson<DateTime?>(horarioLido),
+      'statusMensagemDestinatario': serializer.toJson<String>(
+        statusMensagemDestinatario,
+      ),
       'sincronizado': serializer.toJson<bool>(sincronizado),
     };
   }
@@ -1678,6 +1954,7 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
     String? idMensagem,
     Value<DateTime?> horarioRecebimento = const Value.absent(),
     Value<DateTime?> horarioLido = const Value.absent(),
+    String? statusMensagemDestinatario,
     bool? sincronizado,
   }) => StatusMensagemDestinatarioTabelaData(
     idDestinatario: idDestinatario ?? this.idDestinatario,
@@ -1686,6 +1963,8 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
         ? horarioRecebimento.value
         : this.horarioRecebimento,
     horarioLido: horarioLido.present ? horarioLido.value : this.horarioLido,
+    statusMensagemDestinatario:
+        statusMensagemDestinatario ?? this.statusMensagemDestinatario,
     sincronizado: sincronizado ?? this.sincronizado,
   );
   StatusMensagemDestinatarioTabelaData copyWithCompanion(
@@ -1704,6 +1983,9 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
       horarioLido: data.horarioLido.present
           ? data.horarioLido.value
           : this.horarioLido,
+      statusMensagemDestinatario: data.statusMensagemDestinatario.present
+          ? data.statusMensagemDestinatario.value
+          : this.statusMensagemDestinatario,
       sincronizado: data.sincronizado.present
           ? data.sincronizado.value
           : this.sincronizado,
@@ -1717,6 +1999,7 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
           ..write('idMensagem: $idMensagem, ')
           ..write('horarioRecebimento: $horarioRecebimento, ')
           ..write('horarioLido: $horarioLido, ')
+          ..write('statusMensagemDestinatario: $statusMensagemDestinatario, ')
           ..write('sincronizado: $sincronizado')
           ..write(')'))
         .toString();
@@ -1728,6 +2011,7 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
     idMensagem,
     horarioRecebimento,
     horarioLido,
+    statusMensagemDestinatario,
     sincronizado,
   );
   @override
@@ -1738,6 +2022,7 @@ class StatusMensagemDestinatarioTabelaData extends DataClass
           other.idMensagem == this.idMensagem &&
           other.horarioRecebimento == this.horarioRecebimento &&
           other.horarioLido == this.horarioLido &&
+          other.statusMensagemDestinatario == this.statusMensagemDestinatario &&
           other.sincronizado == this.sincronizado);
 }
 
@@ -1747,6 +2032,7 @@ class StatusMensagemDestinatarioTabelaCompanion
   final Value<String> idMensagem;
   final Value<DateTime?> horarioRecebimento;
   final Value<DateTime?> horarioLido;
+  final Value<String> statusMensagemDestinatario;
   final Value<bool> sincronizado;
   final Value<int> rowid;
   const StatusMensagemDestinatarioTabelaCompanion({
@@ -1754,6 +2040,7 @@ class StatusMensagemDestinatarioTabelaCompanion
     this.idMensagem = const Value.absent(),
     this.horarioRecebimento = const Value.absent(),
     this.horarioLido = const Value.absent(),
+    this.statusMensagemDestinatario = const Value.absent(),
     this.sincronizado = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -1762,16 +2049,19 @@ class StatusMensagemDestinatarioTabelaCompanion
     required String idMensagem,
     this.horarioRecebimento = const Value.absent(),
     this.horarioLido = const Value.absent(),
+    required String statusMensagemDestinatario,
     required bool sincronizado,
     this.rowid = const Value.absent(),
   }) : idDestinatario = Value(idDestinatario),
        idMensagem = Value(idMensagem),
+       statusMensagemDestinatario = Value(statusMensagemDestinatario),
        sincronizado = Value(sincronizado);
   static Insertable<StatusMensagemDestinatarioTabelaData> custom({
     Expression<String>? idDestinatario,
     Expression<String>? idMensagem,
     Expression<DateTime>? horarioRecebimento,
     Expression<DateTime>? horarioLido,
+    Expression<String>? statusMensagemDestinatario,
     Expression<bool>? sincronizado,
     Expression<int>? rowid,
   }) {
@@ -1780,6 +2070,8 @@ class StatusMensagemDestinatarioTabelaCompanion
       if (idMensagem != null) 'id_mensagem': idMensagem,
       if (horarioRecebimento != null) 'horario_recebimento': horarioRecebimento,
       if (horarioLido != null) 'horario_lido': horarioLido,
+      if (statusMensagemDestinatario != null)
+        'status_mensagem_destinatario': statusMensagemDestinatario,
       if (sincronizado != null) 'sincronizado': sincronizado,
       if (rowid != null) 'rowid': rowid,
     });
@@ -1790,6 +2082,7 @@ class StatusMensagemDestinatarioTabelaCompanion
     Value<String>? idMensagem,
     Value<DateTime?>? horarioRecebimento,
     Value<DateTime?>? horarioLido,
+    Value<String>? statusMensagemDestinatario,
     Value<bool>? sincronizado,
     Value<int>? rowid,
   }) {
@@ -1798,6 +2091,8 @@ class StatusMensagemDestinatarioTabelaCompanion
       idMensagem: idMensagem ?? this.idMensagem,
       horarioRecebimento: horarioRecebimento ?? this.horarioRecebimento,
       horarioLido: horarioLido ?? this.horarioLido,
+      statusMensagemDestinatario:
+          statusMensagemDestinatario ?? this.statusMensagemDestinatario,
       sincronizado: sincronizado ?? this.sincronizado,
       rowid: rowid ?? this.rowid,
     );
@@ -1818,6 +2113,11 @@ class StatusMensagemDestinatarioTabelaCompanion
     if (horarioLido.present) {
       map['horario_lido'] = Variable<DateTime>(horarioLido.value);
     }
+    if (statusMensagemDestinatario.present) {
+      map['status_mensagem_destinatario'] = Variable<String>(
+        statusMensagemDestinatario.value,
+      );
+    }
     if (sincronizado.present) {
       map['sincronizado'] = Variable<bool>(sincronizado.value);
     }
@@ -1834,6 +2134,7 @@ class StatusMensagemDestinatarioTabelaCompanion
           ..write('idMensagem: $idMensagem, ')
           ..write('horarioRecebimento: $horarioRecebimento, ')
           ..write('horarioLido: $horarioLido, ')
+          ..write('statusMensagemDestinatario: $statusMensagemDestinatario, ')
           ..write('sincronizado: $sincronizado, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1849,6 +2150,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $UsuarioConversaTabelaTable usuarioConversaTabela =
       $UsuarioConversaTabelaTable(this);
   late final $MensagemTabelaTable mensagemTabela = $MensagemTabelaTable(this);
+  late final $StatusMensagemRemetenteTabelaTable statusMensagemRemetenteTabela =
+      $StatusMensagemRemetenteTabelaTable(this);
   late final $StatusMensagemDestinatarioTabelaTable
   statusMensagemDestinatarioTabela = $StatusMensagemDestinatarioTabelaTable(
     this,
@@ -1862,6 +2165,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     conversaTabela,
     usuarioConversaTabela,
     mensagemTabela,
+    statusMensagemRemetenteTabela,
     statusMensagemDestinatarioTabela,
   ];
 }
@@ -3195,8 +3499,6 @@ typedef $$MensagemTabelaTableCreateCompanionBuilder =
       required String idRemetente,
       required String idConversa,
       required String texto,
-      required DateTime horarioEnvio,
-      required String statusMensagem,
       required bool sincronizado,
       Value<int> rowid,
     });
@@ -3206,8 +3508,6 @@ typedef $$MensagemTabelaTableUpdateCompanionBuilder =
       Value<String> idRemetente,
       Value<String> idConversa,
       Value<String> texto,
-      Value<DateTime> horarioEnvio,
-      Value<String> statusMensagem,
       Value<bool> sincronizado,
       Value<int> rowid,
     });
@@ -3263,6 +3563,38 @@ final class $$MensagemTabelaTableReferences
   }
 
   static MultiTypedResultKey<
+    $StatusMensagemRemetenteTabelaTable,
+    List<StatusMensagemRemetenteTabelaData>
+  >
+  _statusMensagemRemetenteTabelaRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.statusMensagemRemetenteTabela,
+    aliasName:
+        'mensagem_tabela__id_mensagem__status_mensagem_remetente_tabela__id_mensagem',
+  );
+
+  $$StatusMensagemRemetenteTabelaTableProcessedTableManager
+  get statusMensagemRemetenteTabelaRefs {
+    final manager =
+        $$StatusMensagemRemetenteTabelaTableTableManager(
+          $_db,
+          $_db.statusMensagemRemetenteTabela,
+        ).filter(
+          (f) => f.idMensagem.idMensagem.sqlEquals(
+            $_itemColumn<String>('id_mensagem')!,
+          ),
+        );
+
+    final cache = $_typedResult.readTableOrNull(
+      _statusMensagemRemetenteTabelaRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
     $StatusMensagemDestinatarioTabelaTable,
     List<StatusMensagemDestinatarioTabelaData>
   >
@@ -3311,16 +3643,6 @@ class $$MensagemTabelaTableFilterComposer
 
   ColumnFilters<String> get texto => $composableBuilder(
     column: $table.texto,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<DateTime> get horarioEnvio => $composableBuilder(
-    column: $table.horarioEnvio,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get statusMensagem => $composableBuilder(
-    column: $table.statusMensagem,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3375,6 +3697,35 @@ class $$MensagemTabelaTableFilterComposer
     return composer;
   }
 
+  Expression<bool> statusMensagemRemetenteTabelaRefs(
+    Expression<bool> Function(
+      $$StatusMensagemRemetenteTabelaTableFilterComposer f,
+    )
+    f,
+  ) {
+    final $$StatusMensagemRemetenteTabelaTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.idMensagem,
+          referencedTable: $db.statusMensagemRemetenteTabela,
+          getReferencedColumn: (t) => t.idMensagem,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StatusMensagemRemetenteTabelaTableFilterComposer(
+                $db: $db,
+                $table: $db.statusMensagemRemetenteTabela,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
   Expression<bool> statusMensagemDestinatarioTabelaRefs(
     Expression<bool> Function(
       $$StatusMensagemDestinatarioTabelaTableFilterComposer f,
@@ -3421,16 +3772,6 @@ class $$MensagemTabelaTableOrderingComposer
 
   ColumnOrderings<String> get texto => $composableBuilder(
     column: $table.texto,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<DateTime> get horarioEnvio => $composableBuilder(
-    column: $table.horarioEnvio,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get statusMensagem => $composableBuilder(
-    column: $table.statusMensagem,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3503,16 +3844,6 @@ class $$MensagemTabelaTableAnnotationComposer
   GeneratedColumn<String> get texto =>
       $composableBuilder(column: $table.texto, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get horarioEnvio => $composableBuilder(
-    column: $table.horarioEnvio,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get statusMensagem => $composableBuilder(
-    column: $table.statusMensagem,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<bool> get sincronizado => $composableBuilder(
     column: $table.sincronizado,
     builder: (column) => column,
@@ -3564,6 +3895,35 @@ class $$MensagemTabelaTableAnnotationComposer
     return composer;
   }
 
+  Expression<T> statusMensagemRemetenteTabelaRefs<T extends Object>(
+    Expression<T> Function(
+      $$StatusMensagemRemetenteTabelaTableAnnotationComposer a,
+    )
+    f,
+  ) {
+    final $$StatusMensagemRemetenteTabelaTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.idMensagem,
+          referencedTable: $db.statusMensagemRemetenteTabela,
+          getReferencedColumn: (t) => t.idMensagem,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$StatusMensagemRemetenteTabelaTableAnnotationComposer(
+                $db: $db,
+                $table: $db.statusMensagemRemetenteTabela,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
   Expression<T> statusMensagemDestinatarioTabelaRefs<T extends Object>(
     Expression<T> Function(
       $$StatusMensagemDestinatarioTabelaTableAnnotationComposer a,
@@ -3610,6 +3970,7 @@ class $$MensagemTabelaTableTableManager
           PrefetchHooks Function({
             bool idRemetente,
             bool idConversa,
+            bool statusMensagemRemetenteTabelaRefs,
             bool statusMensagemDestinatarioTabelaRefs,
           })
         > {
@@ -3632,8 +3993,6 @@ class $$MensagemTabelaTableTableManager
                 Value<String> idRemetente = const Value.absent(),
                 Value<String> idConversa = const Value.absent(),
                 Value<String> texto = const Value.absent(),
-                Value<DateTime> horarioEnvio = const Value.absent(),
-                Value<String> statusMensagem = const Value.absent(),
                 Value<bool> sincronizado = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MensagemTabelaCompanion(
@@ -3641,8 +4000,6 @@ class $$MensagemTabelaTableTableManager
                 idRemetente: idRemetente,
                 idConversa: idConversa,
                 texto: texto,
-                horarioEnvio: horarioEnvio,
-                statusMensagem: statusMensagem,
                 sincronizado: sincronizado,
                 rowid: rowid,
               ),
@@ -3652,8 +4009,6 @@ class $$MensagemTabelaTableTableManager
                 required String idRemetente,
                 required String idConversa,
                 required String texto,
-                required DateTime horarioEnvio,
-                required String statusMensagem,
                 required bool sincronizado,
                 Value<int> rowid = const Value.absent(),
               }) => MensagemTabelaCompanion.insert(
@@ -3661,8 +4016,6 @@ class $$MensagemTabelaTableTableManager
                 idRemetente: idRemetente,
                 idConversa: idConversa,
                 texto: texto,
-                horarioEnvio: horarioEnvio,
-                statusMensagem: statusMensagem,
                 sincronizado: sincronizado,
                 rowid: rowid,
               ),
@@ -3678,11 +4031,14 @@ class $$MensagemTabelaTableTableManager
               ({
                 idRemetente = false,
                 idConversa = false,
+                statusMensagemRemetenteTabelaRefs = false,
                 statusMensagemDestinatarioTabelaRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
+                    if (statusMensagemRemetenteTabelaRefs)
+                      db.statusMensagemRemetenteTabela,
                     if (statusMensagemDestinatarioTabelaRefs)
                       db.statusMensagemDestinatarioTabela,
                   ],
@@ -3737,6 +4093,26 @@ class $$MensagemTabelaTableTableManager
                       },
                   getPrefetchedDataCallback: (items) async {
                     return [
+                      if (statusMensagemRemetenteTabelaRefs)
+                        await $_getPrefetchedDataByColumns<
+                          MensagemTabelaData,
+                          $MensagemTabelaTable,
+                          StatusMensagemRemetenteTabelaData,
+                          $StatusMensagemRemetenteTabelaTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$MensagemTabelaTableReferences
+                              ._statusMensagemRemetenteTabelaRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$MensagemTabelaTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).statusMensagemRemetenteTabelaRefs,
+                          currentColumn: 'id_mensagem',
+                          referencedColumn: 'id_mensagem',
+                          typedResults: items,
+                        ),
                       if (statusMensagemDestinatarioTabelaRefs)
                         await $_getPrefetchedDataByColumns<
                           MensagemTabelaData,
@@ -3780,8 +4156,345 @@ typedef $$MensagemTabelaTableProcessedTableManager =
       PrefetchHooks Function({
         bool idRemetente,
         bool idConversa,
+        bool statusMensagemRemetenteTabelaRefs,
         bool statusMensagemDestinatarioTabelaRefs,
       })
+    >;
+typedef $$StatusMensagemRemetenteTabelaTableCreateCompanionBuilder =
+    StatusMensagemRemetenteTabelaCompanion Function({
+      required String idMensagem,
+      required DateTime horarioEnvio,
+      required String status,
+      required bool sincronizado,
+      Value<int> rowid,
+    });
+typedef $$StatusMensagemRemetenteTabelaTableUpdateCompanionBuilder =
+    StatusMensagemRemetenteTabelaCompanion Function({
+      Value<String> idMensagem,
+      Value<DateTime> horarioEnvio,
+      Value<String> status,
+      Value<bool> sincronizado,
+      Value<int> rowid,
+    });
+
+final class $$StatusMensagemRemetenteTabelaTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $StatusMensagemRemetenteTabelaTable,
+          StatusMensagemRemetenteTabelaData
+        > {
+  $$StatusMensagemRemetenteTabelaTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $MensagemTabelaTable _idMensagemTable(
+    _$AppDatabase db,
+  ) => db.mensagemTabela.createAlias(
+    'status_mensagem_remetente_tabela__id_mensagem__mensagem_tabela__id_mensagem',
+  );
+
+  $$MensagemTabelaTableProcessedTableManager get idMensagem {
+    final $_column = $_itemColumn<String>('id_mensagem')!;
+
+    final manager = $$MensagemTabelaTableTableManager(
+      $_db,
+      $_db.mensagemTabela,
+    ).filter((f) => f.idMensagem.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_idMensagemTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StatusMensagemRemetenteTabelaTableFilterComposer
+    extends Composer<_$AppDatabase, $StatusMensagemRemetenteTabelaTable> {
+  $$StatusMensagemRemetenteTabelaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<DateTime> get horarioEnvio => $composableBuilder(
+    column: $table.horarioEnvio,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get sincronizado => $composableBuilder(
+    column: $table.sincronizado,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$MensagemTabelaTableFilterComposer get idMensagem {
+    final $$MensagemTabelaTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idMensagem,
+      referencedTable: $db.mensagemTabela,
+      getReferencedColumn: (t) => t.idMensagem,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MensagemTabelaTableFilterComposer(
+            $db: $db,
+            $table: $db.mensagemTabela,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StatusMensagemRemetenteTabelaTableOrderingComposer
+    extends Composer<_$AppDatabase, $StatusMensagemRemetenteTabelaTable> {
+  $$StatusMensagemRemetenteTabelaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<DateTime> get horarioEnvio => $composableBuilder(
+    column: $table.horarioEnvio,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get sincronizado => $composableBuilder(
+    column: $table.sincronizado,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$MensagemTabelaTableOrderingComposer get idMensagem {
+    final $$MensagemTabelaTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idMensagem,
+      referencedTable: $db.mensagemTabela,
+      getReferencedColumn: (t) => t.idMensagem,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MensagemTabelaTableOrderingComposer(
+            $db: $db,
+            $table: $db.mensagemTabela,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StatusMensagemRemetenteTabelaTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StatusMensagemRemetenteTabelaTable> {
+  $$StatusMensagemRemetenteTabelaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<DateTime> get horarioEnvio => $composableBuilder(
+    column: $table.horarioEnvio,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<bool> get sincronizado => $composableBuilder(
+    column: $table.sincronizado,
+    builder: (column) => column,
+  );
+
+  $$MensagemTabelaTableAnnotationComposer get idMensagem {
+    final $$MensagemTabelaTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.idMensagem,
+      referencedTable: $db.mensagemTabela,
+      getReferencedColumn: (t) => t.idMensagem,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$MensagemTabelaTableAnnotationComposer(
+            $db: $db,
+            $table: $db.mensagemTabela,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StatusMensagemRemetenteTabelaTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StatusMensagemRemetenteTabelaTable,
+          StatusMensagemRemetenteTabelaData,
+          $$StatusMensagemRemetenteTabelaTableFilterComposer,
+          $$StatusMensagemRemetenteTabelaTableOrderingComposer,
+          $$StatusMensagemRemetenteTabelaTableAnnotationComposer,
+          $$StatusMensagemRemetenteTabelaTableCreateCompanionBuilder,
+          $$StatusMensagemRemetenteTabelaTableUpdateCompanionBuilder,
+          (
+            StatusMensagemRemetenteTabelaData,
+            $$StatusMensagemRemetenteTabelaTableReferences,
+          ),
+          StatusMensagemRemetenteTabelaData,
+          PrefetchHooks Function({bool idMensagem})
+        > {
+  $$StatusMensagemRemetenteTabelaTableTableManager(
+    _$AppDatabase db,
+    $StatusMensagemRemetenteTabelaTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StatusMensagemRemetenteTabelaTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$StatusMensagemRemetenteTabelaTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$StatusMensagemRemetenteTabelaTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> idMensagem = const Value.absent(),
+                Value<DateTime> horarioEnvio = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<bool> sincronizado = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StatusMensagemRemetenteTabelaCompanion(
+                idMensagem: idMensagem,
+                horarioEnvio: horarioEnvio,
+                status: status,
+                sincronizado: sincronizado,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String idMensagem,
+                required DateTime horarioEnvio,
+                required String status,
+                required bool sincronizado,
+                Value<int> rowid = const Value.absent(),
+              }) => StatusMensagemRemetenteTabelaCompanion.insert(
+                idMensagem: idMensagem,
+                horarioEnvio: horarioEnvio,
+                status: status,
+                sincronizado: sincronizado,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $StatusMensagemRemetenteTabelaTable,
+                    StatusMensagemRemetenteTabelaData
+                  >(table),
+                  $$StatusMensagemRemetenteTabelaTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({idMensagem = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (idMensagem) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.idMensagem,
+                                referencedTable:
+                                    $$StatusMensagemRemetenteTabelaTableReferences
+                                        ._idMensagemTable(db),
+                                referencedColumn:
+                                    $$StatusMensagemRemetenteTabelaTableReferences
+                                        ._idMensagemTable(db)
+                                        .idMensagem,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StatusMensagemRemetenteTabelaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StatusMensagemRemetenteTabelaTable,
+      StatusMensagemRemetenteTabelaData,
+      $$StatusMensagemRemetenteTabelaTableFilterComposer,
+      $$StatusMensagemRemetenteTabelaTableOrderingComposer,
+      $$StatusMensagemRemetenteTabelaTableAnnotationComposer,
+      $$StatusMensagemRemetenteTabelaTableCreateCompanionBuilder,
+      $$StatusMensagemRemetenteTabelaTableUpdateCompanionBuilder,
+      (
+        StatusMensagemRemetenteTabelaData,
+        $$StatusMensagemRemetenteTabelaTableReferences,
+      ),
+      StatusMensagemRemetenteTabelaData,
+      PrefetchHooks Function({bool idMensagem})
     >;
 typedef $$StatusMensagemDestinatarioTabelaTableCreateCompanionBuilder =
     StatusMensagemDestinatarioTabelaCompanion Function({
@@ -3789,6 +4502,7 @@ typedef $$StatusMensagemDestinatarioTabelaTableCreateCompanionBuilder =
       required String idMensagem,
       Value<DateTime?> horarioRecebimento,
       Value<DateTime?> horarioLido,
+      required String statusMensagemDestinatario,
       required bool sincronizado,
       Value<int> rowid,
     });
@@ -3798,6 +4512,7 @@ typedef $$StatusMensagemDestinatarioTabelaTableUpdateCompanionBuilder =
       Value<String> idMensagem,
       Value<DateTime?> horarioRecebimento,
       Value<DateTime?> horarioLido,
+      Value<String> statusMensagemDestinatario,
       Value<bool> sincronizado,
       Value<int> rowid,
     });
@@ -3875,6 +4590,11 @@ class $$StatusMensagemDestinatarioTabelaTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get statusMensagemDestinatario => $composableBuilder(
+    column: $table.statusMensagemDestinatario,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<bool> get sincronizado => $composableBuilder(
     column: $table.sincronizado,
     builder: (column) => ColumnFilters(column),
@@ -3946,6 +4666,11 @@ class $$StatusMensagemDestinatarioTabelaTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get statusMensagemDestinatario => $composableBuilder(
+    column: $table.statusMensagemDestinatario,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get sincronizado => $composableBuilder(
     column: $table.sincronizado,
     builder: (column) => ColumnOrderings(column),
@@ -4014,6 +4739,11 @@ class $$StatusMensagemDestinatarioTabelaTableAnnotationComposer
 
   GeneratedColumn<DateTime> get horarioLido => $composableBuilder(
     column: $table.horarioLido,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get statusMensagemDestinatario => $composableBuilder(
+    column: $table.statusMensagemDestinatario,
     builder: (column) => column,
   );
 
@@ -4115,6 +4845,7 @@ class $$StatusMensagemDestinatarioTabelaTableTableManager
                 Value<String> idMensagem = const Value.absent(),
                 Value<DateTime?> horarioRecebimento = const Value.absent(),
                 Value<DateTime?> horarioLido = const Value.absent(),
+                Value<String> statusMensagemDestinatario = const Value.absent(),
                 Value<bool> sincronizado = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => StatusMensagemDestinatarioTabelaCompanion(
@@ -4122,6 +4853,7 @@ class $$StatusMensagemDestinatarioTabelaTableTableManager
                 idMensagem: idMensagem,
                 horarioRecebimento: horarioRecebimento,
                 horarioLido: horarioLido,
+                statusMensagemDestinatario: statusMensagemDestinatario,
                 sincronizado: sincronizado,
                 rowid: rowid,
               ),
@@ -4131,6 +4863,7 @@ class $$StatusMensagemDestinatarioTabelaTableTableManager
                 required String idMensagem,
                 Value<DateTime?> horarioRecebimento = const Value.absent(),
                 Value<DateTime?> horarioLido = const Value.absent(),
+                required String statusMensagemDestinatario,
                 required bool sincronizado,
                 Value<int> rowid = const Value.absent(),
               }) => StatusMensagemDestinatarioTabelaCompanion.insert(
@@ -4138,6 +4871,7 @@ class $$StatusMensagemDestinatarioTabelaTableTableManager
                 idMensagem: idMensagem,
                 horarioRecebimento: horarioRecebimento,
                 horarioLido: horarioLido,
+                statusMensagemDestinatario: statusMensagemDestinatario,
                 sincronizado: sincronizado,
                 rowid: rowid,
               ),
@@ -4247,6 +4981,12 @@ class $AppDatabaseManager {
       $$UsuarioConversaTabelaTableTableManager(_db, _db.usuarioConversaTabela);
   $$MensagemTabelaTableTableManager get mensagemTabela =>
       $$MensagemTabelaTableTableManager(_db, _db.mensagemTabela);
+  $$StatusMensagemRemetenteTabelaTableTableManager
+  get statusMensagemRemetenteTabela =>
+      $$StatusMensagemRemetenteTabelaTableTableManager(
+        _db,
+        _db.statusMensagemRemetenteTabela,
+      );
   $$StatusMensagemDestinatarioTabelaTableTableManager
   get statusMensagemDestinatarioTabela =>
       $$StatusMensagemDestinatarioTabelaTableTableManager(

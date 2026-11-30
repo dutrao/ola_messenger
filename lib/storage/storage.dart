@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -15,11 +17,14 @@ class Storage extends ChangeNotifier {
 
   Storage({required this.database});
 
+  StreamSubscription<List<Mensagem>>? subscriptionMensagemLocal;
+
   ////Variaveis de estado
 
   List<Usuario> listaTodosUsuarios = [];
   List<String> listaIdConversasUsuarioNuvem = [];
   List<String> listaIdMensagensUsuarioNuvem = [];
+  List<Mensagem> listaMensagensTodasConversas = [];
 
   //FUNÇÕES
 
@@ -161,12 +166,34 @@ class Storage extends ChangeNotifier {
     await repository.adicionarOuAtualizarMensagemLocal(mensagem);
   }
 
+  Future<void> atualizarListaMensagemNuvemParaEntregue(List<Mensagem> listaMensagens) async {
+    await repository.atualizarListaMensagemNuvemParaEntregue(listaMensagens);
+  }
+
+  Future<void> atualizarListaMensagemNuvemParaLido(List<Mensagem> listaMensagens) async {
+    await repository.atualizarListaMensagemNuvemParaLido(listaMensagens);
+  }
+
   Future<void> atualizarMensagemLocalSincronizadoTrue(Mensagem mensagem) async {
     await repository.atualizarMensagemLocalSincronizadoTrue(mensagem);
   }
 
   Stream<List<Mensagem>> abrirStreamMensagensLocal(String idConversa) {
     return repository.abrirStreamMensagensLocal(idConversa);
+  }
+
+   void iniciarStreamMensagemLocal() {
+    subscriptionMensagemLocal ??=
+        abrirStreamMensagensTodasConversasLocal()
+            .listen((event) {
+              listaMensagensTodasConversas = event;
+              notifyListeners();
+            });
+  }
+
+  Future<void> cancelarStreamMensagemLocal() async {
+    await subscriptionMensagemLocal?.cancel();
+    subscriptionMensagemLocal = null;
   }
 
   Future<void> buscarTodasMensagensNuvemPorConversa(String idConversa) async {
@@ -199,6 +226,10 @@ class Storage extends ChangeNotifier {
     String idUsuario,
   ) {
     return repository.abrirStreamMensagensIdUsuario(idUsuario);
+  }
+
+  Stream<List<Mensagem>> abrirStreamMensagensTodasConversasLocal() {
+    return repository.abrirStreamMensagensTodasConversasLocal();
   }
 
   ////FUNÇÕES RELACIONADAS A SINCRONIZAÇÃO

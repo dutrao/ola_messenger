@@ -3,9 +3,11 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:ola_messenger/model/conversa.dart';
+import 'package:ola_messenger/model/enum_status_mensagem_remetente.dart';
 import 'package:ola_messenger/model/mensagem.dart';
-import 'package:ola_messenger/model/status_mensagem.dart';
+import 'package:ola_messenger/model/enum_status_mensagem_destinatario.dart';
 import 'package:ola_messenger/model/status_mensagem_destinatario.dart';
+import 'package:ola_messenger/model/status_mensagem_remetente.dart';
 import 'package:ola_messenger/model/usuario.dart';
 import 'package:ola_messenger/model/usuario_conversa.dart';
 import 'package:ola_messenger/screens/conversa_screen/mensagem_tile.dart';
@@ -28,32 +30,23 @@ class _ConversaScreenState extends State<ConversaScreen> {
   String? idConversa;
   String? idRemetente;
   late final Storage storage;
-  bool enviandoMensagemLocal = false;
-
-  Stream<QuerySnapshot<Map<String, dynamic>>>? streamMensagensNuvem;
-  Stream<List<Mensagem>>? streamMensagensLocal;
-
-  StreamSubscription<QuerySnapshot<Map<String, dynamic>>>?
-  subscriptionMensagensNuvem;
-
-  StreamSubscription<List<Mensagem>>? subscriptionMensagensLocal;
-
-  List<Mensagem> listaMensagensConversa = [];
+  bool enviandoMensagemLocal = false;  
 
   @override
-  void initState() {
-    super.initState();
+void initState() {
+  super.initState();
 
-    storage = context.read<Storage>();
+  storage = context.read<Storage>();
 
-    idRemetente = storage.pegarUsuario()!.uid;
+  idRemetente = storage.pegarUsuario()!.uid;
 
-    Future.microtask(() async {
-      try {
-        conversaAnterior = await buscarConversaAnterior();
+  Future.microtask(() async {
+    try {
+      conversaAnterior = await buscarConversaAnterior();
 
-        if (!mounted) return;
+      if (!mounted) return;
 
+      setState(() {
         if (conversaAnterior != null) {
           idConversa = conversaAnterior!.idConversa;
           conversaNova = false;
@@ -61,43 +54,43 @@ class _ConversaScreenState extends State<ConversaScreen> {
           idConversa = gerarIdConversa();
           conversaNova = true;
         }
+      });
 
-        print('resultado idConversa: $idConversa');
-        
-        streamMensagensLocal = storage.abrirStreamMensagensLocal(idConversa!);
-
-        subscriptionMensagensLocal = streamMensagensLocal!.listen((mensagens) {
-          if (!mounted) return;
-          setState(() {
-            listaMensagensConversa = mensagens;
-          });
-        });
-
-        if (!mounted) return;
-      } catch (e) {
-        debugPrint('Erro ao inicializar conversa: $e');
-      }
-    });
-  }
+    } catch (e) {
+      debugPrint('Erro ao inicializar conversa: $e');
+    }
+  });
+}
 
   @override
   void dispose() {
     mensagemController.dispose();
-    subscriptionMensagensLocal?.cancel();
-    subscriptionMensagensNuvem?.cancel();
+
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+      final listaMensagensConversa = context
+      .watch<Storage>()
+      .listaMensagensTodasConversas
+      .where((mensagem) => mensagem.idConversa == idConversa)
+      .toList();
     return Scaffold(
       appBar: AppBar(title: Text(widget.destinatario.nome)),
       body: Column(
         children: [
           Expanded(
             child: ListView.builder(
-              itemBuilder: (context, index) =>
-                  MensagemTile(mensagem: listaMensagensConversa[index]),
+              itemBuilder: (context, index) => MensagemTile(
+                mensagem: listaMensagensConversa[index],
+                statusMensagemRemetente: StatusMensagemRemetente(
+                  horarioEnvio: DateTime.now(),
+                  idMensagem: '',
+                  status: EnumStatusMensagemRemetente.enviado,
+                  statusMensagemRemetenteSincronizado: true,
+                ),
+              ),
               itemCount: listaMensagensConversa.length,
             ),
           ),
@@ -128,9 +121,7 @@ class _ConversaScreenState extends State<ConversaScreen> {
       idMensagem: idMensagem,
       texto: mensagemController.text,
       idConversa: idConversa!,
-      horarioEnvio: DateTime.now(),
       mensagemSincronizado: false,
-      statusMensagem: StatusMensagem.pendente,
       idRemetente: storage.pegarUsuario()!.uid,
     );
 
@@ -188,12 +179,13 @@ class _ConversaScreenState extends State<ConversaScreen> {
           horarioRecebimento: null,
           horarioLido: null,
           statusMensagemSincronizado: true,
+          statusMensagemDestinatario: EnumStatusMensagemDestinatario.pendente,
         ),
         mensagem,
         [mensagem.idRemetente, widget.destinatario.idUsuario],
       );
 
-      mensagem.statusMensagem = StatusMensagem.enviada;
+      // mensagem.statusMensagem = EnumStatusMensagemDestinatario.enviada;
       await storage.adicionarOuAtualizarMensagemLocal(mensagem);
     } catch (e) {
       mensagem.mensagemSincronizado = false;

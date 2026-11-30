@@ -47,37 +47,67 @@ class FirestoreService {
           'idMensagem': mensagem.idMensagem,
           'idConversa': mensagem.idConversa,
           'idRemetente': mensagem.idRemetente,
-          'conteudo': mensagem.texto,
-          'horarioEnvio': mensagem.horarioEnvio,
-          'statusMensagem': mensagem.statusMensagem.name,
+          'conteudo': mensagem.texto,               
           'mensagemSincronizado': mensagem.mensagemSincronizado,
         });
   }
 
-  Future<void> atualizarMensagemNuvemParaEntregue(
-    Mensagem mensagem,   
-  ) async {
+  Future<void> atualizarMensagemNuvemParaEntregue(Mensagem mensagem) async {
     await firestore
         .collection('conversas')
         .doc(mensagem.idConversa)
         .collection('mensagens')
         .doc(mensagem.idMensagem)
-        .update({         
-          'statusMensagem': 'entregue',          
-        });
+        .update({'statusMensagem': 'entregue'});
   }
 
-  Future<void> atualizarMensagemNuvemParaLido(
-    Mensagem mensagem,  
+  Future<void> atualizarListaMensagemNuvemParaEntregue(
+    List<Mensagem> mensagens,
   ) async {
+    if (mensagens.isEmpty) return;
+
+    final batch = firestore.batch();
+
+    for (final mensagem in mensagens) {
+      final referencia = firestore
+          .collection('conversas')
+          .doc(mensagem.idConversa)
+          .collection('mensagens')
+          .doc(mensagem.idMensagem);
+
+      batch.update(referencia, {'statusMensagem': 'entregue'});
+    }
+
+    await batch.commit();
+  }
+
+  Future<void> atualizarListaMensagemNuvemParaLido(
+    List<Mensagem> mensagens,
+  ) async {
+    if (mensagens.isEmpty) return;
+
+    final batch = firestore.batch();
+
+    for (final mensagem in mensagens) {
+      final referencia = firestore
+          .collection('conversas')
+          .doc(mensagem.idConversa)
+          .collection('mensagens')
+          .doc(mensagem.idMensagem);
+
+      batch.update(referencia, {'statusMensagem': 'lido'});
+    }
+
+    await batch.commit();
+  }
+
+  Future<void> atualizarMensagemNuvemParaLido(Mensagem mensagem) async {
     await firestore
         .collection('conversas')
         .doc(mensagem.idConversa)
         .collection('mensagens')
         .doc(mensagem.idMensagem)
-        .update({         
-          'statusMensagem': 'lido',          
-        });
+        .update({'statusMensagem': 'lido'});
   }
 
   Future<List<Mensagem>> buscarTodasMensagensNuvem(Mensagem mensagem) async {
@@ -203,8 +233,8 @@ class FirestoreService {
   Future<void> adicionarStatusMensagemDestinatarioNuvem(
     StatusMensagemDestinatario statusMensagemDestinatario,
     Mensagem mensagem,
-    List<String> listaIdParticipantes 
-  ) async {    
+    List<String> listaIdParticipantes,
+  ) async {
     await firestore
         .collection('conversas')
         .doc(mensagem.idConversa)
@@ -213,12 +243,13 @@ class FirestoreService {
         .collection('statusMensagemDestinatarios')
         .doc(statusMensagemDestinatario.idMensagem)
         .set({
-          'listaIdsParticipantes': listaIdParticipantes, 
+          'listaIdsParticipantes': listaIdParticipantes,
           'idMensagem': statusMensagemDestinatario.idMensagem,
           'idDestinatario': statusMensagemDestinatario.idDestinatario,
           'horarioLido': statusMensagemDestinatario.horarioLido,
           'horarioRecebido': statusMensagemDestinatario.horarioRecebimento,
-          'statusMensagemSincronizado': true
+          'statusMensagemSincronizado': true,
+          'statusMensagemDestinatario': statusMensagemDestinatario.statusMensagemDestinatario.name
         });
   }
 
@@ -237,10 +268,10 @@ class FirestoreService {
     return listaIdConversas;
   }
 
-   Future<void> atualizarStatusMensagemDestinatarioNuvemHorarioRecebido(
+  Future<void> atualizarStatusMensagemDestinatarioNuvemHorarioRecebido(
     StatusMensagemDestinatario statusMensagemDestinatario,
-    Mensagem mensagem,    
-  ) async {    
+    Mensagem mensagem,
+  ) async {
     await firestore
         .collection('conversas')
         .doc(mensagem.idConversa)
@@ -248,15 +279,13 @@ class FirestoreService {
         .doc(mensagem.idMensagem)
         .collection('statusMensagemDestinatarios')
         .doc(statusMensagemDestinatario.idMensagem)
-        .update({          
-          'horarioRecebido': DateTime.now(),          
-        });
+        .update({'horarioRecebido': DateTime.now()});
   }
 
-   Future<void> atualizarStatusMensagemDestinatarioNuvemHorarioLido(
+  Future<void> atualizarStatusMensagemDestinatarioNuvemHorarioLido(
     StatusMensagemDestinatario statusMensagemDestinatario,
-    Mensagem mensagem,    
-  ) async {    
+    Mensagem mensagem,
+  ) async {
     await firestore
         .collection('conversas')
         .doc(mensagem.idConversa)
@@ -264,9 +293,7 @@ class FirestoreService {
         .doc(mensagem.idMensagem)
         .collection('statusMensagemDestinatarios')
         .doc(statusMensagemDestinatario.idMensagem)
-        .update({          
-          'horarioLido': DateTime.now(),        
-        });
+        .update({'horarioLido': DateTime.now()});
   }
 
   Stream<QuerySnapshot<Map<String, dynamic>>>

@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:ola_messenger/database/database.dart';
 import 'package:ola_messenger/model/mensagem.dart';
-import 'package:ola_messenger/model/status_mensagem.dart';
+import 'package:ola_messenger/model/enum_status_mensagem_destinatario.dart';
 
 class MensagemDao {
   final AppDatabase database;
@@ -16,10 +16,8 @@ class MensagemDao {
             idMensagem: mensagem.idMensagem,
             idConversa: mensagem.idConversa,
             texto: mensagem.texto,
-            horarioEnvio: mensagem.horarioEnvio,
             sincronizado: mensagem.mensagemSincronizado,
             idRemetente: mensagem.idRemetente,
-            statusMensagem: mensagem.statusMensagem.name,
           ),
         );
   }
@@ -41,10 +39,9 @@ class MensagemDao {
             idMensagem: mensagem.idMensagem,
             idConversa: mensagem.idConversa,
             texto: mensagem.texto,
-            horarioEnvio: mensagem.horarioEnvio,
+
             sincronizado: mensagem.mensagemSincronizado,
             idRemetente: mensagem.idRemetente,
-            statusMensagem: mensagem.statusMensagem.name,
           );
         }).toList(),
       );
@@ -59,10 +56,9 @@ class MensagemDao {
             idMensagem: mensagem.idMensagem,
             idConversa: mensagem.idConversa,
             texto: mensagem.texto,
-            horarioEnvio: mensagem.horarioEnvio,
+
             sincronizado: mensagem.mensagemSincronizado,
             idRemetente: mensagem.idRemetente,
-            statusMensagem: mensagem.statusMensagem.name,
           ),
         );
   }
@@ -75,10 +71,9 @@ class MensagemDao {
             idMensagem: mensagem.idMensagem,
             idConversa: mensagem.idConversa,
             texto: mensagem.texto,
-            horarioEnvio: mensagem.horarioEnvio,
+
             sincronizado: true,
             idRemetente: mensagem.idRemetente,
-            statusMensagem: mensagem.statusMensagem.name,
           ),
         );
   }
@@ -91,10 +86,9 @@ class MensagemDao {
         idMensagem: resultado.idMensagem,
         idConversa: resultado.idConversa,
         texto: resultado.texto,
-        horarioEnvio: resultado.horarioEnvio,
+
         mensagemSincronizado: resultado.sincronizado,
         idRemetente: resultado.idRemetente,
-        statusMensagem: StatusMensagem.values.byName(resultado.statusMensagem),
       );
     }).toList();
   }
@@ -112,38 +106,63 @@ class MensagemDao {
           idMensagem: resultado.idMensagem,
           texto: resultado.texto,
           idConversa: resultado.idConversa,
-          horarioEnvio: resultado.horarioEnvio,
+
           mensagemSincronizado: resultado.sincronizado,
           idRemetente: resultado.idRemetente,
-          statusMensagem: StatusMensagem.values.byName(
-            resultado.statusMensagem,
-          ),
         ),
       );
     }
     return listaMensagens;
   }
 
-  Stream<List<Mensagem>> abrirStreamMensagensLocal(String idConversa) {
-    return (database.select(database.mensagemTabela)
-          ..where((tbl) => tbl.idConversa.equals(idConversa))
-          ..orderBy([(tbl) => OrderingTerm.desc(tbl.horarioEnvio)])
+  Stream<List<Mensagem>> abrirStreamUltimas100MensagensPorIdConversaLocal(String idConversa) {
+    final mensagens = database.mensagemTabela;
+    final statusRemetente = database.statusMensagemRemetenteTabela;
+
+    return (database.select(mensagens).join([
+            innerJoin(
+              statusRemetente,
+              statusRemetente.idMensagem.equalsExp(mensagens.idMensagem),
+            ),
+          ])
+          ..where(mensagens.idConversa.equals(idConversa))
+          ..orderBy([OrderingTerm.desc(statusRemetente.horarioEnvio)])
           ..limit(100))
         .watch()
         .map((resultados) {
-          return resultados.map((resultado) {
-            return Mensagem(
-              idMensagem: resultado.idMensagem,
-              idConversa: resultado.idConversa,
-              texto: resultado.texto,
-              horarioEnvio: resultado.horarioEnvio,
-              mensagemSincronizado: resultado.sincronizado,
-              idRemetente: resultado.idRemetente,
-              statusMensagem: StatusMensagem.values.byName(
-                resultado.statusMensagem,
-              ),
-            );
-          }).toList().reversed.toList();
+          return resultados
+              .map((resultado) {
+                final mensagem = resultado.readTable(mensagens);
+
+                return Mensagem(
+                  idMensagem: mensagem.idMensagem,
+                  idConversa: mensagem.idConversa,
+                  texto: mensagem.texto,
+                  mensagemSincronizado: mensagem.sincronizado,
+                  idRemetente: mensagem.idRemetente,
+                );
+              })
+              .toList()
+              .reversed
+              .toList();
+        });
+  }
+
+  Stream<List<Mensagem>> abrirStreamMensagensTodasConversasLocal(){    
+    return database.select(database.mensagemTabela).watch().map((resultados) {
+          return resultados
+              .map((resultado) {                               
+                return Mensagem(
+                  idMensagem: resultado.idMensagem,
+                  idConversa: resultado.idConversa,
+                  texto: resultado.texto,
+                  mensagemSincronizado: resultado.sincronizado,
+                  idRemetente: resultado.idRemetente,
+                );
+              })
+              .toList()
+              .reversed
+              .toList();
         });
   }
 }

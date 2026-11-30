@@ -22,6 +22,7 @@ class _MainScreenState extends State<MainScreen> {
   late final Storage storage;
   StreamSubscription? subscriptionConversaNuvem;
   StreamSubscription? subscriptionMensagemNuvem;
+  StreamSubscription? subscriptionMensagemLocal;
   StreamSubscription? subscriptionUsuarioConversaNuvem;
   StreamSubscription? subscriptionStatusMensagemDestinatarioNuvem;
 
@@ -75,7 +76,11 @@ class _MainScreenState extends State<MainScreen> {
               listaMensagens.add(Mensagem.fromMap(dado));
             }
 
-            await storage.adicionarListaMensagensLocal(listaMensagens);
+            await storage.adicionarListaMensagensLocal(listaMensagens).then((
+              value,
+            ) {
+              storage.atualizarListaMensagemNuvemParaEntregue(listaMensagens);
+            });
           });
 
       subscriptionStatusMensagemDestinatarioNuvem = storage
@@ -92,15 +97,17 @@ class _MainScreenState extends State<MainScreen> {
               storage.adicionarListaStatusMensagemDestinatarioLocal(
                 listaStatusMensagemDestinatario,
               );
-              for(final statusMensagemDestinatario in listaStatusMensagemDestinatario){
-                storage.atualizarStatusMensagemDestinatarioNuvemHorarioEntregue(mensagem, statusMensagemDestinatario)
+              for (final statusMensagemDestinatario
+                  in listaStatusMensagemDestinatario) {
+                // storage.atualizarStatusMensagemDestinatarioNuvemHorarioEntregue(mensagem, statusMensagemDestinatario)
               }
-            } on Exception {
-              
-            }
+            } on Exception {}
           });
       print("numero usuarios local: ${storage.listaTodosUsuarios.length}");
+      storage.iniciarStreamMensagemLocal();
     });
+
+    
   }
 
   @override
